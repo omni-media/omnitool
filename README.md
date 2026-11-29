@@ -585,6 +585,7 @@ player.playbackRate = -1 // reverse
 
 Notes:
 - Call `await player.update(timeline)` if you update the timeline.
+- Call `await player.reload()` after media sources change, such as when missing media becomes available.
 - Call `player.resize(width, height)` to resize the preview canvas.
 - `playbackRate` supports slower, faster, and reverse visual playback. Audio currently plays only at `1`.
 

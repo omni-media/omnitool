@@ -54,6 +54,12 @@ export class Playback {
 		this.#updateMasterGain()
 	}
 
+	reload() {
+		this.pause()
+		this.seekVisualSampler = createVisualSampler(this.resolveMedia)
+		this.audioSampler = createAudioSampler(this.resolveMedia)
+	}
+
 	#updateMasterGain() {
 		this.#masterGain.gain.value = resolveAudioGain(this.timeline.audio)
 	}

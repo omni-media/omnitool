@@ -81,6 +81,17 @@ export class VideoPlayer {
 			await this.seek(this.currentTime)
 	}
 
+	/**
+	 * Reload decoders after media sources change.
+	 * For example, when previously missing media becomes available.
+	 */
+	async reload() {
+		const wasPlaying = this.isPlaying
+		this.playback.reload()
+		await this.seek(this.currentTime)
+		if (wasPlaying) await this.play()
+	}
+
 	async #flushSeeks() {
 		while (this.#pendingSeek !== null) {
 			const next = this.#pendingSeek

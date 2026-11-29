@@ -31,4 +31,8 @@ export class ResourcePool {
 	get(hash: Hash) {
 		return this.#map.get(hash)
 	}
+
+	delete(hash: Hash) {
+		this.#map.delete(hash)
+	}
 }

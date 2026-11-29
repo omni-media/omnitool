@@ -35,7 +35,7 @@ export class Playback {
 	constructor(
 		private driver: Driver,
 		private timeline: TimelineFile,
-		private resolveMedia: (hash: string) => DecoderSource
+		private resolveMedia: (hash: string) => DecoderSource | undefined
 	) {
 		this.#masterGain.connect(this.audioContext.destination)
 		this.#updateMasterGain()

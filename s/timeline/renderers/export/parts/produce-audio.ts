@@ -16,7 +16,7 @@ export function produceAudio({
 	numberOfChannels
 }: {
 	timeline: TimelineFile,
-	resolveMedia: (hash: string) => DecoderSource,
+	resolveMedia: (hash: string) => DecoderSource | undefined,
 	sampleRate: number,
 	numberOfChannels: 1 | 2 | 6
 }) {
@@ -56,7 +56,7 @@ export function produceAudio({
 
 async function *streamAudio(
 	timeline: TimelineFile,
-	resolveMedia: (hash: string) => DecoderSource,
+	resolveMedia: (hash: string) => DecoderSource | undefined,
 	sampleRate: number,
 	numberOfChannels: 1 | 2 | 6
 ) {

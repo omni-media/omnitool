@@ -18,7 +18,7 @@ export function produceVideo({
 	fps: Fps
 	driver: Driver
 	timeline: TimelineFile
-	resolveMedia: (hash: string) => DecoderSource
+	resolveMedia: (hash: string) => DecoderSource | undefined
 	onProgress?: (progress: ExportProgress) => void
 }) {
 

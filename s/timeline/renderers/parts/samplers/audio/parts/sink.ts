@@ -13,7 +13,7 @@ export class AudioSinkPool {
 	readonly #sinks = new Map<string, SinkState>()
 
 	constructor(
-		private resolveMedia: (hash: string) => DecoderSource
+		private resolveMedia: (hash: string) => DecoderSource | undefined
 	) {}
 
 	async getSink(hash: string) {
@@ -22,9 +22,12 @@ export class AudioSinkPool {
 		if (existing)
 			return existing.sink
 
+		const source = this.resolveMedia(hash)
+		if (!source) return null
+
 		const input = new Input({
 			formats: ALL_FORMATS,
-			source: await loadDecoderSource(this.resolveMedia(hash)),
+			source: await loadDecoderSource(source),
 		})
 
 		const audioTrack = await input.getPrimaryAudioTrack()

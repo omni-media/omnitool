@@ -8,7 +8,7 @@ import {DecoderSource} from "../../../../../driver/fns/schematic.js"
 import {createDefaultImageSampler, createDefaultVideoSampler, VideoSampler} from "./parts/defaults.js"
 
 export function createVisualSampler(
-	resolveMedia: (hash: string) => DecoderSource,
+	resolveMedia: (hash: string) => DecoderSource | undefined,
 	sampleVideo?: VideoSampler
 ) {
 	const imageSink = new ImageSink(resolveMedia)

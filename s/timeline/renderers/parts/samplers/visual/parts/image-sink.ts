@@ -11,11 +11,12 @@ export class ImageSink {
 	readonly #images = new Map<Hash, CachedImage>()
 
 	constructor(
-		private resolveMedia: (hash: string) => DecoderSource,
+		private resolveMedia: (hash: string) => DecoderSource | undefined,
 	) {}
 
 	async getFrame(hash: Hash, time: Ms) {
 		const image = await this.#getImage(hash)
+		if (!image) return undefined
 		return new VideoFrame(image.bitmap, {
 			timestamp: Math.round(time * 1000),
 		})
@@ -27,6 +28,7 @@ export class ImageSink {
 			return existing
 
 		const source = this.resolveMedia(hash)
+		if (!source) return undefined
 		const blob = source instanceof Blob
 			? source
 			: await fetch(source).then(response => response.blob())

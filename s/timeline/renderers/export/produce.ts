@@ -25,7 +25,7 @@ export function produce(opts: {
 	timeline: TimelineFile
 	driver: Driver
 	config?: ExportConfig
-	resolveMedia: (hash: string) => DecoderSource
+	resolveMedia: (hash: string) => DecoderSource | undefined
 	onProgress?: (progress: ExportProgress) => void
 }) {
 	const sampleRate = opts.config?.audio?.sampleRate ?? 48000

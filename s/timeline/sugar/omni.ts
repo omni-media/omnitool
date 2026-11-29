@@ -16,6 +16,16 @@ export type RenderOptions = {
 
 export class Omni {
 	resources = new ResourcePool()
+	#missing = new Set<string>()
+
+	#resolveMedia = (hash: string) => {
+		const resource = this.resources.get(hash)
+		if (!resource && !this.#missing.has(hash)) {
+			this.#missing.add(hash)
+			console.warn("Missing media source", {hash})
+		}
+		return resource?.url
+	}
 
 	constructor(private driver: Driver) {}
 
@@ -43,8 +53,8 @@ export class Omni {
 	playback = async (timeline: TimelineFile) => {
 		return new VideoPlayer(
 			this.driver,
-			(hash) => this.resources.require(hash).url,
-			timeline
+			this.#resolveMedia,
+			timeline,
 		)
 	}
 
@@ -56,7 +66,7 @@ export class Omni {
 		return produce({
 			timeline,
 			driver: this.driver,
-			resolveMedia: (hash) => this.resources.require(hash).url,
+			resolveMedia: this.#resolveMedia,
 			onProgress,
 			config,
 		})

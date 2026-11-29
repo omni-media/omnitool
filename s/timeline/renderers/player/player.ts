@@ -7,7 +7,7 @@ import {TimelineFile} from "../../parts/basics.js"
 import {AudioLevelObserver} from "./parts/types.js"
 import {DecoderSource} from "../../../driver/fns/schematic.js"
 
-type ResolveMedia = (hash: string) => DecoderSource
+type ResolveMedia = (hash: string) => DecoderSource | undefined
 
 export class VideoPlayer {
 	canvas: HTMLCanvasElement
@@ -20,7 +20,7 @@ export class VideoPlayer {
 	constructor(
 		private driver: Driver,
 		resolveMedia: ResolveMedia,
-		timeline: TimelineFile
+		timeline: TimelineFile,
 	) {
 		this.playback = new Playback(driver, timeline, resolveMedia)
 		this.audio = {levels: this.playback.audioLevels}

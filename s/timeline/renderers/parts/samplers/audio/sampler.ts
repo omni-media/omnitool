@@ -9,7 +9,7 @@ import {findEarliestStream} from "./parts/find.js"
 import {TimelineFile} from "../../../../parts/basics.js"
 import {DecoderSource} from "../../../../../driver/fns/schematic.js"
 
-export function createAudioSampler(resolveMedia: (hash: string) => DecoderSource) {
+export function createAudioSampler(resolveMedia: (hash: string) => DecoderSource | undefined) {
 	const sinkPool = new AudioSinkPool(resolveMedia)
 
 	return {

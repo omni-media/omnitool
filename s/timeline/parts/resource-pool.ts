@@ -27,4 +27,8 @@ export class ResourcePool {
 	require(hash: Hash) {
 		return need(this.#map, hash)
 	}
+
+	get(hash: Hash) {
+		return this.#map.get(hash)
+	}
 }

@@ -26,7 +26,7 @@ abstract class BaseVisualSampler {
 
 	constructor(
 		protected driver: Driver,
-		protected resolveMedia: (hash: string) => DecoderSource,
+		protected resolveMedia: (hash: string) => DecoderSource | undefined,
 		protected timeline: TimelineFile
 	) {
 		this.#upcoming = upcomingVideos(timeline)
@@ -43,7 +43,10 @@ abstract class BaseVisualSampler {
 		if (!entry) {
 			const source = this.resolveMedia(item.mediaHash)
 			const endUs = toUs(ms(item.start + item.duration + transitionDurationAfter(this.timeline, item.id)))
-			entry = {cursor: this.createCursor(source, startUs, endUs)}
+			entry = {cursor: source ? this.createCursor(source, startUs, endUs) : {
+				async next() { return undefined },
+				async cancel() {},
+			}}
 			this.videoCursors.set(item.id, entry)
 		}
 		return entry

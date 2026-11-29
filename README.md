@@ -134,6 +134,9 @@ const {clip} = await omni.load({
 })
 ```
 
+Missing media produces no picture or sound for the affected clip. Omnitool logs
+a warning with the missing media hash.
+
 ## 🔊 Audio
 
 Set gain per clip or for the whole timeline. Gain is linear, where `1` is unchanged.

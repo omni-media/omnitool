@@ -134,8 +134,8 @@ const {clip} = await omni.load({
 })
 ```
 
-Missing media produces no picture or sound for the affected clip. Omnitool logs
-a warning with the missing media hash.
+Missing media produces no picture or sound for the affected clip.
+Omnitool logs a warning with the missing media hash.
 
 ## 🔊 Audio
 

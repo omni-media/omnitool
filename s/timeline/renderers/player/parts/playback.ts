@@ -27,6 +27,7 @@ export class Playback {
 	#controller = realtime()
 	onTick = this.#controller.onTick
 
+	#muted = false
 	audioContext = new AudioContext({sampleRate: 48000})
 	#masterGain = this.audioContext.createGain()
 	audioNodes = new Map<AudioBufferSourceNode, GainNode>()
@@ -60,8 +61,13 @@ export class Playback {
 		this.audioSampler = createAudioSampler(this.resolveMedia)
 	}
 
+	setMuted(muted: boolean) {
+		this.#muted = muted
+		this.#updateMasterGain()
+	}
+
 	#updateMasterGain() {
-		this.#masterGain.gain.value = resolveAudioGain(this.timeline.audio)
+		this.#masterGain.gain.value = this.#muted ? 0 : resolveAudioGain(this.timeline.audio)
 	}
 
 	get isPlaying() {

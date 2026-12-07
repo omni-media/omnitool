@@ -587,6 +587,8 @@ Notes:
 - Call `await player.update(timeline)` if you update the timeline.
 - Call `await player.reload()` after media sources change, such as when missing media becomes available.
 - Call `player.resize(width, height)` to resize the preview canvas.
+- Call `player.setMuted(true)` to mute playback, regardless of the timeline's audio settings.
+  Call `player.setMuted(false)` to use timeline settings again. This does not affect export.
 - `playbackRate` supports slower, faster, and reverse visual playback. Audio currently plays only at `1`.
 
 Subscribe to the mixed, post-gain level of selected audio items - for clip, group, or master meters:

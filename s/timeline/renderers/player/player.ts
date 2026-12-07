@@ -40,6 +40,11 @@ export class VideoPlayer {
 		return this.#flushTask ??= this.#flushSeeks().finally(() => this.#flushTask = null)
 	}
 
+	/** Mute this player's output. This doesn't affect export. */
+	setMuted(muted: boolean) {
+		this.playback.setMuted(muted)
+	}
+
 	setFPS(value: number) {
 		this.playback.setFps(fps(value))
 	}

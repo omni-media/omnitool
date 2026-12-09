@@ -140,19 +140,16 @@ export class Compositor {
 	) {
 		const sprite = this.#findOrCreate<Sprite>(layer)!
 
-		if (sprite.texture && sprite.texture !== Texture.EMPTY) {
+		if (sprite.texture && sprite.texture !== Texture.EMPTY)
 			sprite.texture.destroy(true)
-		}
 
-		this.#applyImageLayer(sprite, layer)
+		const texture = this.#applyImageLayer(sprite, layer)
+		texture.once("destroy", () => layer.frame.close())
 		parent.addChild(sprite)
 
-		return {
-			dispose: () => {
-				layer.frame.close()
-			}
-		}
+		return {dispose: () => {}}
 	}
+
 
 	#renderTransitionLayer(
 		{id, from, to, progress, name}: TransitionLayer,

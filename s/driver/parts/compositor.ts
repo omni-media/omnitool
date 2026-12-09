@@ -143,13 +143,11 @@ export class Compositor {
 		if (sprite.texture && sprite.texture !== Texture.EMPTY)
 			sprite.texture.destroy(true)
 
-		const texture = this.#applyImageLayer(sprite, layer)
-		texture.once("destroy", () => layer.frame.close())
+		this.#applyImageLayer(sprite, layer)
 		parent.addChild(sprite)
 
 		return {dispose: () => {}}
 	}
-
 
 	#renderTransitionLayer(
 		{id, from, to, progress, name}: TransitionLayer,
@@ -190,11 +188,11 @@ export class Compositor {
 		this.pixi.renderer.render({container: sprite, target, clear: true})
 		sprite.destroy({children: true})
 		texture.destroy(true)
-		layer.frame.close()
 	}
 
 	#applyImageLayer(sprite: Sprite, layer: ImageLayer) {
 		const texture = Texture.from(layer.frame)
+		texture.once("destroy", () => layer.frame.close())
 		sprite.texture = texture
 		this.#applyTransform(sprite, layer.matrix)
 		this.#applyAlpha(sprite, layer.alpha)

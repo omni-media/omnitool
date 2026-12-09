@@ -2,7 +2,7 @@ import {Comrade} from "@e280/comrade"
 
 import {Input, ALL_FORMATS, VideoSampleSink, Output, Mp4OutputFormat, WebMOutputFormat, MovOutputFormat,
 	MkvOutputFormat, VideoSampleSource, VideoSample, AudioSampleSink, AudioSampleSource, AudioSample, StreamTarget,
-	BlobSource, UrlSource, canEncodeAudio} from "mediabunny"
+	BlobSource, UrlSource, canEncodeAudio, Quality} from "mediabunny"
 
 import {DecoderSource, DriverSchematic, RenderContainer} from "./schematic.js"
 
@@ -23,6 +23,9 @@ const makeOutputFormat = (container: RenderContainer) => {
 		default: throw new Error(`Unsupported render container: ${container}`)
 	}
 }
+
+const encodingQuality = (bitrate?: number) =>
+	bitrate === undefined ? {} : {quality: new Quality({bitrate})}
 
 export const setupDriverWork = (
 	Comrade.work<DriverSchematic>(shell => ({
@@ -95,8 +98,11 @@ export const setupDriverWork = (
 		},
 
 		async encode({video, audio, config, writable}) {
-			const {sampleRate, numberOfChannels, ...audioEncodingConfig} = config.audio
-			if (audio && config.audio.codec === "aac" && !await canEncodeAudio("aac", config.audio)) {
+			const {sampleRate, numberOfChannels, bitrate: audioBitrate, ...audioEncodingConfig} = config.audio
+			const audioQuality = encodingQuality(audioBitrate)
+			if (audio && config.audio.codec === "aac" && !await canEncodeAudio("aac", {
+				sampleRate, numberOfChannels, ...audioQuality
+			})) {
 				const {registerAacEncoder} = await import("@mediabunny/aac-encoder")
 				registerAacEncoder()
 			}
@@ -107,7 +113,8 @@ export const setupDriverWork = (
 
 			async function encodeVideo() {
 				if(!video) return
-				const videoSource = new VideoSampleSource(config.video)
+				const {bitrate, ...videoEncodingConfig} = config.video
+				const videoSource = new VideoSampleSource({...videoEncodingConfig, ...encodingQuality(bitrate)})
 				output.addVideoTrack(videoSource, {frameRate: config.framerate})
 				for await (const frame of video) {
 					const sample = new VideoSample(frame)
@@ -119,7 +126,7 @@ export const setupDriverWork = (
 
 			async function encodeAudio() {
 				if(!audio) return
-				const audioSource = new AudioSampleSource(audioEncodingConfig)
+				const audioSource = new AudioSampleSource({...audioEncodingConfig, ...audioQuality})
 				output.addAudioTrack(audioSource)
 				for await (const data of audio) {
 					const sample = new AudioSample(data)

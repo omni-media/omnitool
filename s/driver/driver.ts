@@ -1,11 +1,10 @@
 
-import {isHappy} from "@e280/stz"
-import {Comrade, tune, Thread} from "@e280/comrade"
 import {ALL_FORMATS, Input, type StreamTargetChunk} from "mediabunny"
 
 import {Machina} from "./parts/machina.js"
 import {Compositor} from "./parts/compositor.js"
 import {setupDriverHost} from "./fns/host.js"
+import {connectWorker} from "../features/parts/worker-portal.js"
 import {loadDecoderSource} from "./utils/load-decoder-source.js"
 import {DecoderInput, DriverSchematic, Composition, EncoderInput, DecoderSource} from "./fns/schematic.js"
 
@@ -16,23 +15,21 @@ export type DriverOptions = {
 export class Driver {
 	static async setup(options: DriverOptions) {
 		const machina = new Machina()
-		const thread = await Comrade.thread<DriverSchematic>({
-			label: "OmnitoolDriver",
-			workerUrl: options.workerUrl,
-			setupHost: setupDriverHost(machina),
-		})
+		const thread = await connectWorker<DriverSchematic["work"]>(
+			options.workerUrl, "OmnitoolDriver", setupDriverHost(machina),
+		)
 		const compositor = await Compositor.setup()
 		return new this(machina, thread, compositor)
 	}
 
 	constructor(
 		public machina: Machina,
-		public thread: Thread<DriverSchematic>,
+		public thread: Awaited<ReturnType<typeof connectWorker<DriverSchematic["work"]>>>,
 		public compositor: Compositor
 	) {}
 
 	async hello() {
-		return this.thread.work.hello()
+		return this.thread.remote.hello()
 	}
 
 	async getAudioDuration(source: DecoderSource) {
@@ -67,7 +64,7 @@ export class Driver {
 				lastFrame = frame
 			}
 		})
-		this.thread.work.decodeVideo[tune]({transfer: [videoTransform.writable, port2]})({
+		this.thread.remote.decodeVideo({
 			source: input.source,
 			cancel: port2,
 			video: videoTransform.writable,
@@ -89,7 +86,7 @@ export class Driver {
 	decodeAudio(input: DecoderInput) {
 		const audioTransform = new TransformStream<AudioData, AudioData>()
 		const {port1, port2} = new MessageChannel()
-		this.thread.work.decodeAudio[tune]({transfer: [audioTransform.writable, port2]})({
+		this.thread.remote.decodeAudio({
 			source: input.source,
 			cancel: port2,
 			audio: audioTransform.writable,
@@ -110,8 +107,7 @@ export class Driver {
 
 	encode({audio, video, config}: EncoderInput) {
 		const {readable, writable} = new TransformStream<StreamTargetChunk, StreamTargetChunk>()
-		const transfer = [audio, video, writable].filter(isHappy)
-		const done = this.thread.work.encode[tune]({transfer})({audio, video, config, writable})
+		const done = this.thread.remote.encode({audio, video, config, writable})
 		return {readable, done}
 	}
 

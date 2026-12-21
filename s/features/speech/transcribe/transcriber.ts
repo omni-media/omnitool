@@ -1,6 +1,6 @@
 
-import {Comrade} from "@e280/comrade"
 import {coalesce, queue, sub} from "@e280/stz"
+import {connectWorker} from "../../parts/worker-portal.js"
 
 import {prepAudio} from "./parts/prep-audio.js"
 import {TranscriberOptions, TranscriberSchematic, TranscriptionOptions, TranscriptionReport} from "./types.js"
@@ -9,17 +9,15 @@ export async function makeTranscriber({driver, spec, workerUrl, onLoading}: Tran
 	const onReport = sub<[report: TranscriptionReport]>()
 	const onTranscription = sub<[transcription: string]>()
 
-	const thread = await Comrade.thread<TranscriberSchematic>({
-		label: "OmnitoolSpeechTranscriber",
-		workerUrl,
-		setupHost: () => ({
+	const thread = await connectWorker<TranscriberSchematic["work"]>(
+		workerUrl, "OmnitoolSpeechTranscriber", {
 			loading: async loading => onLoading(loading),
 			deliverReport: async report => onReport.pub(report),
 			deliverTranscription: async transcription => onTranscription.pub(transcription),
-		}),
-	})
+		},
+	)
 
-	await thread.work.prepare(spec)
+	await thread.remote.prepare(spec)
 
 	return {
 		transcribe: queue(async(info: TranscriptionOptions) => {
@@ -31,7 +29,7 @@ export async function makeTranscriber({driver, spec, workerUrl, onLoading}: Tran
 				onTranscription(info.onTranscription),
 			)
 
-			const result = await thread.work.transcribe({
+			const result = await thread.remote.transcribe({
 				duration,
 				language,
 				audio: audio.buffer,
@@ -40,7 +38,7 @@ export async function makeTranscriber({driver, spec, workerUrl, onLoading}: Tran
 			detachCallbacks()
 			return result
 		}),
-		dispose: () => thread.terminate()
+		dispose: () => thread.dispose()
 	}
 }
 

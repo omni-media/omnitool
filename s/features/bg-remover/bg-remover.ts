@@ -1,26 +1,23 @@
 import {queue} from "@e280/stz"
-import {Comrade, LoggerTap, tune} from "@e280/comrade"
+import {connectWorker} from "../parts/worker-portal.js"
 
 import {BgRemoverOptions, BgRemoverSchematic, RemoverOptions} from "./types.js"
 
 
 export async function makeBgRemover({spec, workerUrl, onLoading}: BgRemoverOptions) {
-	const thread = await Comrade.thread<BgRemoverSchematic>({
-		label: "OmnitoolBgRemover",
-		workerUrl,
-		tap: new LoggerTap(),
-		setupHost: () => ({
+	const thread = await connectWorker<BgRemoverSchematic["work"]>(
+		workerUrl, "OmnitoolBgRemover", {
 			loading: async loading => onLoading(loading),
-		}),
-	})
+		},
+	)
 
-	await thread.work.prepare(spec)
+	await thread.remote.prepare(spec)
 
 	return {
 		remove: queue(async(input: RemoverOptions) =>
-			await thread.work.remove[tune]({transfer: [input.frame]})(input.frame)
+			await thread.remote.remove(input.frame)
 		),
-		dispose: () => thread.terminate()
+		dispose: () => thread.dispose()
 	}
 }
 

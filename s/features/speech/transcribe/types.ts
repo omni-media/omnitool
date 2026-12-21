@@ -1,11 +1,10 @@
 
-import {AsSchematic} from "@e280/comrade"
 import {AutomaticSpeechRecognitionPipeline} from "@huggingface/transformers"
 
 import {Loading, PipelineSpec} from "../../parts/types.js"
 import {Driver} from "../../../driver/driver.js"
 
-export type TranscriberSchematic = AsSchematic<{
+export type TranscriberSchematic = {
 	work: {
 		prepare(spec: TranscriberSpec): Promise<void>
 		transcribe(request: TranscriptionRequest): Promise<Transcription>
@@ -16,7 +15,7 @@ export type TranscriberSchematic = AsSchematic<{
 		deliverReport(report: TranscriptionReport): Promise<void>
 		deliverTranscription(transcription: string): Promise<void>
 	}
-}>
+}
 
 export type TranscribeOptions = {
 	pipe: AutomaticSpeechRecognitionPipeline

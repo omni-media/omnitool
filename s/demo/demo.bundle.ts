@@ -20,7 +20,7 @@ let exportState: {timeline: TimelineFile; omni: Omni} | null = null
 
 // hello world test
 {
-	await driver.thread.work.hello()
+	await driver.hello()
 	if (driver.machina.count === 1) console.log("✅ driver works")
 	else console.error("❌ FAIL driver call didn't work")
 }

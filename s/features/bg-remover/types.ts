@@ -1,8 +1,7 @@
 
-import {AsSchematic} from "@e280/comrade"
 import {Loading, PipelineSpec} from "../parts/types.js"
 
-export type BgRemoverSchematic = AsSchematic<{
+export type BgRemoverSchematic = {
 	work: {
 		prepare(spec: PipelineSpec): Promise<void>
 		remove(request: VideoFrame): Promise<VideoFrame>
@@ -11,7 +10,7 @@ export type BgRemoverSchematic = AsSchematic<{
 	host: {
 		loading(load: Loading): Promise<void>
 	}
-}>
+}
 
 export type RemoverOptions = {
 	frame: VideoFrame

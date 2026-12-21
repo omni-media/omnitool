@@ -1,6 +1,5 @@
 
 import {TextStyleOptions} from "pixi.js"
-import {AsSchematic} from "@e280/comrade"
 import type {AudioCodec, StreamTargetChunk, VideoCodec} from "mediabunny"
 
 import {Id} from "../../timeline/index.js"
@@ -9,7 +8,7 @@ import {Mat6} from "../../timeline/utils/matrix.js"
 import {FilterParams, FilterType} from "../../timeline/parts/filters.js"
 import {TransitionName} from "../../timeline/parts/transitions.js"
 
-export type DriverSchematic = AsSchematic<{
+export type DriverSchematic = {
 
 	// happens on the web worker
 	work: {
@@ -38,7 +37,7 @@ export type DriverSchematic = AsSchematic<{
 	host: {
 		world(): Promise<void>
 	}
-}>
+}
 
 export interface EncoderInput {
 	video?: ReadableStream<VideoFrame>

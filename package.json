@@ -41,8 +41,7 @@
 	},
 	"dependencies": {
 		"@awasm/noble": "^0.1.4",
-		"@e280/comrade": "^0.1.0",
-		"@e280/renraku": "^0.5.3",
+		"@e280/renraku": "0.6.0-22",
 		"@e280/stz": "^0.4.10",
 		"@huggingface/transformers": "^4.3.1",
 		"@mediabunny/aac-encoder": "^1.65.0",

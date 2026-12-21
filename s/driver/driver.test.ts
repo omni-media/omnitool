@@ -8,7 +8,7 @@ export default Science.suite({
 	"driver hello world": test.skip(async() => {
 		const driver = await Driver.setup({workerUrl})
 		expect(driver.machina.count).is(0)
-		await driver.thread.work.hello()
+		await driver.hello()
 		expect(driver.machina.count).is(1)
 	}),
 })

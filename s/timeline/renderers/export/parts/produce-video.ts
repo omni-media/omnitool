@@ -52,7 +52,7 @@ export function produceVideo({
 		await writer.close()
 	}
 
-	produce()
+	produce().finally(() => sampler.cancel())
 
 	return stream.readable
 }

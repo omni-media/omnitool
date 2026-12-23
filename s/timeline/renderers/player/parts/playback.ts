@@ -57,6 +57,7 @@ export class Playback {
 
 	reload() {
 		this.pause()
+		this.seekVisualSampler.dispose()
 		this.seekVisualSampler = createVisualSampler(this.resolveMedia)
 		this.audioSampler = createAudioSampler(this.resolveMedia)
 	}

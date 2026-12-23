@@ -96,6 +96,7 @@ abstract class BaseVisualSampler {
 
 	async cancel() {
 		this.#canceled = true
+		this.#sampler.dispose()
 		await Promise.all([...this.videoCursors.values()].map(({cursor}) => cursor.cancel()))
 		this.videoCursors.clear()
 		await this.#preparing

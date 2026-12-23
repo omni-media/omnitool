@@ -17,6 +17,7 @@ export function createVisualSampler(
 	const videoSampler = sampleVideo ?? createDefaultVideoSampler(videoSink)
 
 	return {
+		dispose() { imageSink.disposeAll() },
 		async sample(timeline: TimelineFile, timecode: Ms) {
 			const items = new Map(timeline.items.map(item => [item.id, item]))
 			const root = items.get(timeline.rootId)

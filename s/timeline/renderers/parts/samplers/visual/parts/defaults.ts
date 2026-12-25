@@ -10,7 +10,7 @@ export type ImageSampler = (item: Item.Image, time: Ms) => Promise<VideoFrame | 
 export function createDefaultVideoSampler(sink: VideoSink): VideoSampler {
 	return async (item, time) => {
 		const s = await sink.getSink(item.mediaHash)
-		const mediaTime = item.start + time
+		const mediaTime = item.start + time * item.speed.rate
 		const sample = await s?.getSample(mediaTime / 1000)
 		const frame = sample?.toVideoFrame()
 		sample?.close()

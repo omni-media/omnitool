@@ -451,8 +451,8 @@ export default Science.suite({
 
 	"resampling orders tracks by earliest contribution": test(async () => {
 		const streams = [
-			{timelineTime: () => 1, currentSample: {sampleRate: 48000}},
-			{timelineTime: () => 1.00005, currentSample: {sampleRate: 8000}}
+			{speed: 1, timelineTime: () => 1, currentSample: {sampleRate: 48000}},
+			{speed: 1, timelineTime: () => 1.00005, currentSample: {sampleRate: 8000}}
 		] as any
 		expect(findEarliestStream(streams).index).is(0)
 		expect(findEarliestStream(streams, 48000).index).is(1)

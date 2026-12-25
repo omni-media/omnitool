@@ -8,7 +8,7 @@ import {FilterAction, FilterActions} from "../parts/filters.js"
 import {ContainerArgs, parseContainerArgs} from "./container.js"
 import {filters, FilterParams, FilterType} from "../parts/filters.js"
 import {Transcription} from "../../features/speech/transcribe/types.js"
-import {Crop, FilterableItem, Item, ItemBase, Kind, VisualAnimatableItem} from "../parts/item.js"
+import {Crop, FilterableItem, Item, ItemBase, Kind, Speed, VisualAnimatableItem} from "../parts/item.js"
 import {animationPresets, makeAnimationPresets, visualAnimations} from "../parts/animations/registry.js"
 import {TransitionAction, TransitionActions, transitions, TransitionName} from "../parts/transitions.js"
 import {AnimationPreset, PresetAnimateAction, PresetAnimateActions, PresetAnimation, PresetOptions} from "../parts/animations/types.js"
@@ -226,6 +226,7 @@ export class O {
 		media: Media,
 		options?: {
 			start?: number,
+			speed?: Partial<Speed>
 			duration?: number
 			label?: string
 			enabled?: boolean
@@ -234,6 +235,10 @@ export class O {
 		if(!media.hasVideo)
 			throw new Error(`Video clip error: media "${media.datafile.filename}" has no video track.`)
 
+		const speed = (options?.speed?.rate ?? 1)
+		if (!Number.isFinite(speed) || speed <= 0)
+			throw new RangeError("Speed must be positive and finite.")
+
 		const item: Item.Video = {
 			kind: Kind.Video,
 			id: this.#getId(),
@@ -241,7 +246,8 @@ export class O {
 			enabled: options?.enabled,
 			mediaHash: media.datafile.checksum.hash,
 			start: options?.start ?? 0,
-			duration: options?.duration ?? media.duration
+			speed: {rate: speed, preservePitch: options?.speed?.preservePitch ?? false},
+			duration: options?.duration ?? media.duration / speed
 		}
 		this.register(item)
 		return item
@@ -251,6 +257,7 @@ export class O {
 		media: Media,
 		options?: {
 			start?: number,
+			speed?: Partial<Speed>
 			duration?: number,
 			gain?: number
 			label?: string
@@ -260,6 +267,10 @@ export class O {
 		if (!media.hasVideo && !media.hasAudio)
 			throw new Error(`Clip error: media "${media.datafile.filename}" has no audio or video track.`)
 
+		const speed = (options?.speed?.rate ?? 1)
+		if (!Number.isFinite(speed) || speed <= 0)
+			throw new RangeError("Speed must be positive and finite.")
+
 		const item: Item.Clip = {
 			kind: Kind.Clip,
 			id: this.#getId(),
@@ -267,7 +278,8 @@ export class O {
 			enabled: options?.enabled,
 			mediaHash: media.datafile.checksum.hash,
 			start: options?.start ?? 0,
-			duration: options?.duration ?? media.duration,
+			speed: {rate: speed, preservePitch: options?.speed?.preservePitch ?? false},
+			duration: options?.duration ?? media.duration / speed,
 			gain: options?.gain ?? 1,
 		}
 		this.register(item)
@@ -301,6 +313,7 @@ export class O {
 		media: Media,
 		options?: {
 			start?: number,
+			speed?: Partial<Speed>
 			duration?: number,
 			gain?: number
 			label?: string
@@ -310,6 +323,10 @@ export class O {
 		if(!media.hasAudio)
 			throw new Error(`Audio clip error: media "${media.datafile.filename}" has no audio track.`)
 
+		const speed = (options?.speed?.rate ?? 1)
+		if (!Number.isFinite(speed) || speed <= 0)
+			throw new RangeError("Speed must be positive and finite.")
+
 		const item: Item.Audio = {
 			kind: Kind.Audio,
 			id: this.#getId(),
@@ -317,7 +334,8 @@ export class O {
 			enabled: options?.enabled,
 			mediaHash: media.datafile.checksum.hash,
 			start: options?.start ?? 0,
-			duration: options?.duration ?? media.duration,
+			speed: {rate: speed, preservePitch: options?.speed?.preservePitch ?? false},
+			duration: options?.duration ?? media.duration / speed,
 			gain: options?.gain ?? 1
 		}
 		this.register(item)

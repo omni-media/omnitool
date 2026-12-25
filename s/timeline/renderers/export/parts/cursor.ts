@@ -31,7 +31,7 @@ abstract class BaseVisualSampler {
 	) {
 		this.#upcoming = upcomingVideos(timeline)
 		this.#sampler = createVisualSampler(this.resolveMedia, async (item, time) => {
-			const targetUs = toUs(ms(item.start + time))
+			const targetUs = toUs(ms(item.start + time * item.speed.rate))
 			const entry = this.getCursor(item, targetUs)
 			await entry.ready
 			return entry.cursor.next(targetUs)
@@ -42,7 +42,7 @@ abstract class BaseVisualSampler {
 		let entry = this.videoCursors.get(item.id)
 		if (!entry) {
 			const source = this.resolveMedia(item.mediaHash)
-			const endUs = toUs(ms(item.start + item.duration + transitionDurationAfter(this.timeline, item.id)))
+			const endUs = toUs(ms(item.start + (item.duration + transitionDurationAfter(this.timeline, item.id)) * item.speed.rate))
 			entry = {cursor: source ? this.createCursor(source, startUs, endUs) : {
 				async next() { return undefined },
 				async cancel() {},
@@ -87,7 +87,7 @@ abstract class BaseVisualSampler {
 			if (!next) return
 			const targetUs = this.#direction === 1
 				? toUs(ms(next.mediaStart))
-				: toUs(ms(next.item.start + next.item.duration + transitionDurationAfter(this.timeline, next.item.id))) - 1
+				: toUs(ms(next.item.start + (next.item.duration + transitionDurationAfter(this.timeline, next.item.id)) * next.item.speed.rate)) - 1
 			const entry = this.getCursor(next.item, targetUs)
 			entry.ready = entry.cursor.next(targetUs).then(frame => frame?.close())
 			await entry.ready
@@ -393,7 +393,7 @@ const upcomingVideos = (timeline: TimelineFile): UpcomingVideo[] => {
 			item,
 			start: timelineStart - handle,
 			end: timelineStart + item.duration + transitionDurationAfter(timeline, item.id) + ancestorHandles,
-			mediaStart: Math.max(0, item.start - handle)
+			mediaStart: Math.max(0, item.start - handle * item.speed.rate)
 		})
 	}
 

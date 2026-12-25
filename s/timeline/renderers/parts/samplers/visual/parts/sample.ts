@@ -78,7 +78,9 @@ export async function sampleVisual(
 		case Kind.Caption: {
 			if (!options.allowHandles && (time < 0 || time >= item.duration)) return []
 
-			const transcriptTime = item.start + time
+			const source = item.itemId ? ctx.items.get(item.itemId) : undefined
+			const speed = source && "speed" in source ? source.speed.rate : 1
+			const transcriptTime = item.start + time * speed
 			const segment = segmentTranscript(item.transcript, item).find(segment => {
 				const [start, end] = segment.timestamp
 				return transcriptTime >= start && transcriptTime < end

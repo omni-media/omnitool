@@ -63,11 +63,16 @@ async function *streamAudio(
 	const audioSampler = createAudioSampler(resolveMedia)
 	const masterGain = resolveAudioGain(timeline.audio)
 
-	for await (const {sample, timestamp, gain}
+	for await (const {sample, timestamp, gain, speed}
 		of audioSampler.sampleAudio(timeline, ms(0), sampleRate)) {
 
 		try {
-			const {data, timestamp: outputTimestamp} = resampleToPlanar(sample, sampleRate, timestamp)
+			const {data, timestamp: outputTimestamp} = resampleToPlanar({
+				numberOfFrames: sample.numberOfFrames,
+				numberOfChannels: sample.numberOfChannels,
+				sampleRate: sample.sampleRate * speed,
+				copyTo: (dest, options) => sample.copyTo(dest, options),
+			}, sampleRate, timestamp)
 			applyGainToPlanar(data, gain * masterGain)
 			yield {
 				planes: convertAudioChannels(data, numberOfChannels),

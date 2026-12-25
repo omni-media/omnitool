@@ -12,7 +12,7 @@ import {CaptionOptions, CaptionSourceItem} from "../parts/captions.js"
 import {Transcription} from "../../features/speech/transcribe/types.js"
 import {AnimationPreset, PresetOptions} from "../parts/animations/types.js"
 import {animationPresets, visualAnimations} from "../parts/animations/registry.js"
-import {Crop, FilterableItem, Item, ItemBase, VisualAnimatableItem} from "../parts/item.js"
+import {Crop, FilterableItem, Item, ItemBase, Speed, VisualAnimatableItem} from "../parts/item.js"
 import {AnimateAction, Interpolation, Transform, VisualAnimationInput, VisualAnimations} from "../types.js"
 
 export type Build<T extends Item.Any = Item.Any> = (o: O) => T
@@ -67,6 +67,7 @@ export function video(
 	media: Media,
 	options?: {
 		start?: number,
+		speed?: Partial<Speed>
 		duration?: number
 		label?: string
 		enabled?: boolean
@@ -79,6 +80,7 @@ export function clip(
 	media: Media,
 	options?: {
 		start?: number,
+		speed?: Partial<Speed>
 		duration?: number,
 		gain?: number
 		label?: string
@@ -103,6 +105,7 @@ export function audio(
 	media: Media,
 	options?: {
 		start?: number,
+		speed?: Partial<Speed>
 		duration?: number,
 		gain?: number
 		label?: string

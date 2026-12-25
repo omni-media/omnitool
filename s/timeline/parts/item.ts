@@ -8,6 +8,8 @@ import {Transform, VisualAnimations} from "../types.js"
 import type {FilterParams, FilterType} from "./filters.js"
 import type {Transcription} from "../../features/speech/transcribe/types.js"
 
+export type Speed = {rate: number, preservePitch: boolean}
+
 export type Crop = [top: number, right: number, bottom: number, left: number]
 
 export enum Kind {
@@ -91,6 +93,7 @@ export namespace Item {
 		mediaHash: Hash
 		start: number
 		duration: number
+		speed: Speed
 		spatialId?: Id
 		animationIds?: Id[]
 		filterIds?: Id[]
@@ -112,7 +115,8 @@ export namespace Item {
 		mediaHash: Hash
 		start: number
 		duration: number
-		gain?: number
+		speed: Speed
+		gain: number
 	} & ItemBase
 
 	export type Clip = {
@@ -121,7 +125,8 @@ export namespace Item {
 		mediaHash: Hash
 		start: number
 		duration: number
-		gain?: number
+		speed: Speed
+		gain: number
 		spatialId?: Id
 		animationIds?: Id[]
 		filterIds?: Id[]

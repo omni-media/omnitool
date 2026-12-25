@@ -24,9 +24,10 @@ export async function initStreams(
 			if (!sink)
 				return
 
-			const mediaTime = item.start + localTime
-			const mediaEnd = item.start + item.duration
-			const offset = seconds((timelineStart - item.start) / 1000)
+			const speed = item.speed.rate
+			const mediaTime = item.start + localTime * speed
+			const mediaEnd = item.start + item.duration * speed
+			const offset = seconds((timelineStart - item.start / speed) / 1000)
 			const iter = trimmedSamples(sink, mediaTime / 1000, mediaEnd / 1000)
 
 			const first = await iter.next()
@@ -37,14 +38,16 @@ export async function initStreams(
 
 			return {
 				offset,
-				gain: item.gain ?? 1,
+				gain: item.gain,
+				speed,
 				get currentSample() {return currentSample},
-				timelineTime: () => seconds(offset + currentSample.timestamp),
+				timelineTime: () => seconds(offset + currentSample.timestamp / speed),
 				output: () => ({
 					itemId: item.id,
 					sample: currentSample,
-					timestamp: offset + currentSample.timestamp,
-					gain: item.gain ?? 1
+					timestamp: offset + currentSample.timestamp / speed,
+					gain: item.gain,
+					speed
 				}),
 				advance: async () => {
 					const result = await iter.next()

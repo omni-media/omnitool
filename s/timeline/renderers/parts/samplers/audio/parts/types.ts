@@ -6,6 +6,7 @@ import {Seconds} from "../../../../../../units/seconds.js"
 export type ActiveStream = {
 	offset: Seconds
 	gain: number
+	speed: number
 	currentSample: AudioSample
 	timelineTime: () => Seconds
 	output: () => {
@@ -13,6 +14,7 @@ export type ActiveStream = {
 		sample: AudioSample
 		timestamp: number
 		gain: number
+		speed: number
 	}
 	advance: () => Promise<boolean>
 	cancel: () => Promise<void>

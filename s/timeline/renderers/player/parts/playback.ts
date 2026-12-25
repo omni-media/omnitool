@@ -214,7 +214,7 @@ export class Playback {
 		if (this.#audioStartSec === null)
 			return
 
-		for await (const {itemId, sample, timestamp, gain} of this.audioSampler.sampleAudio(
+		for await (const {itemId, sample, timestamp, gain, speed} of this.audioSampler.sampleAudio(
 			this.timeline, ms(from * 1000)
 		)) {
 
@@ -226,7 +226,7 @@ export class Playback {
 
 			const startAt = this.#audioStartSec + timestamp - from
 			const offset = Math.max(0, ctx.currentTime - startAt)
-			const duration = sample.duration - offset
+			const duration = sample.duration - offset * speed
 
 			if (duration <= 0) {
 				sample.close()
@@ -236,6 +236,7 @@ export class Playback {
 			const node = ctx.createBufferSource()
 			const itemGain = ctx.createGain()
 			node.buffer = sample.toAudioBuffer()
+			node.playbackRate.value = speed
 			sample.close()
 			itemGain.gain.value = gain
 			node.connect(itemGain)
@@ -249,7 +250,7 @@ export class Playback {
 			this.audioNodes.set(node, itemGain)
 			this.audioLevels.attach(itemId, itemGain)
 
-			node.start(startAt + offset, offset, duration)
+			node.start(startAt + offset, offset * speed, duration)
 
 		}
 	}

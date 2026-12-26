@@ -247,7 +247,7 @@ export class O {
 			mediaHash: media.datafile.checksum.hash,
 			start: options?.start ?? 0,
 			speed: {rate: speed, preservePitch: options?.speed?.preservePitch ?? false},
-			duration: options?.duration ?? media.duration / speed
+			duration: options?.duration ?? Math.max(0, media.duration - (options?.start ?? 0)) / speed
 		}
 		this.register(item)
 		return item
@@ -279,7 +279,7 @@ export class O {
 			mediaHash: media.datafile.checksum.hash,
 			start: options?.start ?? 0,
 			speed: {rate: speed, preservePitch: options?.speed?.preservePitch ?? false},
-			duration: options?.duration ?? media.duration / speed,
+			duration: options?.duration ?? Math.max(0, media.duration - (options?.start ?? 0)) / speed,
 			gain: options?.gain ?? 1,
 		}
 		this.register(item)
@@ -335,7 +335,7 @@ export class O {
 			mediaHash: media.datafile.checksum.hash,
 			start: options?.start ?? 0,
 			speed: {rate: speed, preservePitch: options?.speed?.preservePitch ?? false},
-			duration: options?.duration ?? media.duration / speed,
+			duration: options?.duration ?? Math.max(0, media.duration - (options?.start ?? 0)) / speed,
 			gain: options?.gain ?? 1
 		}
 		this.register(item)

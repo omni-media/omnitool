@@ -137,6 +137,16 @@ const {clip} = await omni.load({
 Missing media produces no picture or sound for the affected clip.
 Omnitool logs a warning with the missing media hash.
 
+## ⏩ Clip speed
+
+Set `speed.rate` on video, audio, or combined clips.
+
+```ts
+o.video(clip, {speed: {rate: 0.5}})
+o.audio(clip, {speed: {rate: 2}})
+o.clip(clip, {speed: {rate: 2}})
+```
+
 ## 🔊 Audio
 
 Set gain per clip or for the whole timeline. Gain is linear, where `1` is unchanged.
@@ -648,7 +658,7 @@ All durations and timestamps are in milliseconds.
 	"rootId": "00000000000000000000000000000123",
 	"items": [
 		{"id": "00000000000000000000000000000123", "kind": 0, "childrenIds": ["00000000000000000000000000000456", "00000000000000000000000000000789"]},
-		{"id": "00000000000000000000000000000456", "kind": 2, "mediaHash": "...", "start": 0, "duration": 3000},
+		{"id": "00000000000000000000000000000456", "kind": 2, "mediaHash": "...", "start": 0, "duration": 3000, "speed": {"rate": 1, "preservePitch": false}},
 		{"id": "00000000000000000000000000000789", "kind": 4, "content": "Hello", "duration": 1500}
 	]
 }

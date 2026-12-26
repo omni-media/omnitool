@@ -140,10 +140,11 @@ Omnitool logs a warning with the missing media hash.
 ## ⏩ Clip speed
 
 Set `speed.rate` on video, audio, or combined clips.
+Set `preservePitch` to keep audio pitch unchanged when changing speed.
 
 ```ts
 o.video(clip, {speed: {rate: 0.5}})
-o.audio(clip, {speed: {rate: 2}})
+o.audio(clip, {speed: {rate: 2, preservePitch: true}})
 o.clip(clip, {speed: {rate: 2}})
 ```
 

@@ -1,5 +1,6 @@
 
 import {AudioSampleSink} from "mediabunny"
+import {stretchSamples} from "./stretch.js"
 
 import {AudioSinkPool} from "./sink.js"
 import {ActiveStream} from "./types.js"
@@ -28,26 +29,32 @@ export async function initStreams(
 			const mediaTime = item.start + localTime * speed
 			const mediaEnd = item.start + item.duration * speed
 			const offset = seconds((timelineStart - item.start / speed) / 1000)
-			const iter = trimmedSamples(sink, mediaTime / 1000, mediaEnd / 1000)
+			const start = mediaTime / 1000
+			const end = mediaEnd / 1000
+			const source = trimmedSamples(sink, start, end)
+			const preservePitch = item.speed.preservePitch && speed !== 1
+			const iter = preservePitch ? stretchSamples(source, speed, start, (mediaEnd - mediaTime) / 1000) : source
+			const outputSpeed = preservePitch ? 1 : speed
 
 			const first = await iter.next()
 			if (first.done)
 				return
 
 			let currentSample = first.value
+			const timestamp = () => offset + currentSample.timestamp / outputSpeed
 
 			return {
 				offset,
 				gain: item.gain,
-				speed,
+				speed: outputSpeed,
 				get currentSample() {return currentSample},
-				timelineTime: () => seconds(offset + currentSample.timestamp / speed),
+				timelineTime: () => seconds(timestamp()),
 				output: () => ({
 					itemId: item.id,
 					sample: currentSample,
-					timestamp: offset + currentSample.timestamp / speed,
+					timestamp: timestamp(),
 					gain: item.gain,
-					speed
+					speed: outputSpeed
 				}),
 				advance: async () => {
 					const result = await iter.next()

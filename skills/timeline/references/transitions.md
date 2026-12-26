@@ -6,6 +6,6 @@ A Transition has `id`, `kind: 8`, `name`, and positive `duration` in millisecond
 
 `[A (3000), fade (500), B (2000)]` lasts **5500 ms**. A occupies `[0,3000)`, the transition `[3000,3500)`, and B `[3500,5500)`.
 
-At transition-local time `t`, outgoing local time is `A.duration + t`, incoming local time is `t - transition.duration`, and progress is `t / transition.duration`. For media items, add the item's `start` to get source time. These samples use media beyond A's trimmed end and before B's trimmed start. The sampler falls back to boundary samples when no image layer is returned. Account for these handles when trimming either neighbor.
+At transition-local time `t`, outgoing local time is `A.duration + t`, incoming local time is `t - transition.duration`, and progress is `t / transition.duration`. For Video and Clip items, source time is the item's `start` plus local time multiplied by `speed.rate`. These samples use media beyond A's trimmed end and before B's trimmed start. The sampler falls back to boundary samples when no image layer is returned. Account for these handles when trimming either neighbor.
 
 Current limitations: transitions blend the first image layer from each side, not whole nested compositions or text-only items. They do not crossfade audio; neighboring audio items leave a transition-sized interval. A disabled Transition retains its duration but produces no transition image.

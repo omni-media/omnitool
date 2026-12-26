@@ -5,7 +5,7 @@ description: Inspect, explain, create, or edit Omnitool timeline JSON, including
 
 # Omnitool timelines
 
-Describes Omnitool timeline version `0`. Preserve the input version and app-specific fields. For another timeline version, verify changed behavior against the app's installed Omnitool types/implementation before using it. Exact transition and filter catalogs are bundled with their references.
+Describes Omnitool timeline version `1`. Preserve the input version and app-specific fields. For another timeline version, verify changed behavior against the app's installed Omnitool types/implementation before using it. Exact transition and filter catalogs are bundled with their references.
 
 ## Editing
 
@@ -16,7 +16,7 @@ Inspect the supplied timeline and media inventory. Follow `rootId` and reference
 Two common edits have format-specific consequences:
 
 - Removing a child ID from a Sequence is a ripple delete: later siblings move earlier. To preserve their times, replace the child with a same-duration Gap. Delete the removed object and its attachments only when nothing else references them.
-- To split a Video, Audio, or Clip at local time `p` (`0 < p < duration`), replace it in its parent with two objects: the left keeps `start` and has `duration: p`; the right gets a fresh ID, `start: old.start + p`, and `duration: old.duration - p`. Preserve other fields, then clone or rebase animations/captions as their references describe.
+- To split a Video, Audio, or Clip at local time `p` (`0 < p < duration`), replace it in its parent with two objects: the left keeps `start` and has `duration: p`; the right gets a fresh ID, `start: old.start + p * old.speed.rate`, and `duration: old.duration - p`. Preserve other fields, then clone or rebase animations/captions as their references describe.
 
 Derive other edits from the composition and reference rules below. If the model cannot represent a requested behavior, report that limitation instead of inventing fields.
 
@@ -67,23 +67,24 @@ Fields below are required unless marked `?`; all items also have `id`, `kind`. J
 | --- | --- | --- | --- |
 | 0 | Sequence | `childrenIds: string[]` | `spatialId`, `filterIds` |
 | 1 | Stack | `childrenIds: string[]` | `spatialId`, `filterIds` |
-| 2 | Video (silent) | `mediaHash: string`, `start`, `duration` | `spatialId`, `animationIds`, `filterIds` |
-| 3 | Audio | `mediaHash: string`, `start`, `duration`, `gain?` | — |
+| 2 | Video (silent) | `mediaHash: string`, `start`, `duration`, `speed` | `spatialId`, `animationIds`, `filterIds` |
+| 3 | Audio | `mediaHash: string`, `start`, `duration`, `speed`, `gain` | — |
 | 4 | Text | `content: string`, `duration` | `spatialId`, `animationIds`, `filterIds`, `styleId` |
 | 5 | Gap | `duration` | — |
 | 8 | Transition | `name: string`, `duration` | — |
 | 11 | Caption | `transcript`, `start`, `duration`, `itemId?`, `maxChars?`, `maxDuration?`, `maxSilence?` | `spatialId`, `animationIds`, `filterIds`, `styleId` |
 | 12 | Image | `mediaHash: string`, `duration` | `spatialId`, `animationIds`, `filterIds` |
-| 13 | Clip (video and/or audio) | `mediaHash: string`, `start`, `duration`, `gain?` | `spatialId`, `animationIds`, `filterIds` |
+| 13 | Clip (video and/or audio) | `mediaHash: string`, `start`, `duration`, `speed`, `gain` | `spatialId`, `animationIds`, `filterIds` |
 
 Attachment kinds: `6` Spatial, `7` Animation, `9` TextStyle, `10` Filter. Their shapes are in the relevant references above.
 
 ## Timing and sound
 
 - Times are milliseconds, except transcript chunk timestamps, which are seconds. Use finite, nonnegative `start` and `duration`. Content occupies `[0, duration)` in its local clock.
-- `start` is a source-media trim offset (or transcript offset for captions), never timeline placement. At local time `t`, source time is `start + t`. Keep source intervals within known media bounds.
+- `start` is a source-media trim offset (or transcript offset for captions), never timeline placement. For Video, Audio, and Clip, source time at local timeline time `t` is `start + t * speed.rate`. `duration` is timeline time, so the source interval is `[start, start + duration * speed.rate)`. Keep it within known media bounds.
+- Video, Audio, and Clip require `speed: {rate: number, preservePitch: boolean}`. Use `{rate: 1, preservePitch: false}` for normal speed. The rate must be finite and positive; `0.5` is half speed and `2` is double speed. To change speed while retaining the same source interval, set `duration` to `old.duration * old.speed.rate / new.speed.rate`.
 - Sequence children run consecutively in `childrenIds` order. Its duration is the sum of child durations, including gaps and transitions. Transitions add time; they do not automatically overlap or shorten neighboring clips.
 - Stack children start together at local time 0. Its duration is the longest child; earlier children are visually on top. Nest a Sequence containing a Gap before content to delay that content in a Stack.
-- Containers have computed duration; there are no core `tracks`, timeline-position, `end`, or per-item speed fields. Changing a child's duration shifts subsequent Sequence siblings. Disabling an item does not close its space.
+- Containers have computed duration; there are no core `tracks`, timeline-position, or `end` fields. Changing a child's duration shifts subsequent Sequence siblings. Disabling an item does not close its space.
 - `mediaHash` refers to a resource supplied by the host app, not a filename or URL. Reuse supplied hashes; do not invent media identities or missing metadata. Timeline JSON does not contain the media files.
-- Only Audio and Clip produce sound. Their `gain` is linear (default 1); `gain: 0` mutes a Clip while preserving its picture. `enabled: false` disables both picture and sound. Optional document-level `audio: {gain?: number, enabled?: boolean}` controls the whole mix. There is no core keyframed gain or container gain.
+- Only Audio and Clip produce sound. Their required `gain` is linear (use 1 for unchanged volume); `gain: 0` mutes a Clip while preserving its picture. `enabled: false` disables both picture and sound. Optional document-level `audio: {gain?: number, enabled?: boolean}` controls the whole mix. There is no core keyframed gain or container gain.

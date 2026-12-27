@@ -68,7 +68,7 @@ Fields below are required unless marked `?`; all items also have `id`, `kind`. J
 | 0 | Sequence | `childrenIds: string[]` | `spatialId`, `filterIds` |
 | 1 | Stack | `childrenIds: string[]` | `spatialId`, `filterIds` |
 | 2 | Video (silent) | `mediaHash: string`, `start`, `duration`, `speed` | `spatialId`, `animationIds`, `filterIds` |
-| 3 | Audio | `mediaHash: string`, `start`, `duration`, `speed`, `gain` | — |
+| 3 | Audio | `mediaHash: string`, `start`, `duration`, `speed`, `gain` | `animationIds` |
 | 4 | Text | `content: string`, `duration` | `spatialId`, `animationIds`, `filterIds`, `styleId` |
 | 5 | Gap | `duration` | — |
 | 8 | Transition | `name: string`, `duration` | — |
@@ -87,4 +87,4 @@ Attachment kinds: `6` Spatial, `7` Animation, `9` TextStyle, `10` Filter. Their 
 - Stack children start together at local time 0. Its duration is the longest child; earlier children are visually on top. Nest a Sequence containing a Gap before content to delay that content in a Stack.
 - Containers have computed duration; there are no core `tracks`, timeline-position, or `end` fields. Changing a child's duration shifts subsequent Sequence siblings. Disabling an item does not close its space.
 - `mediaHash` refers to a resource supplied by the host app, not a filename or URL. Reuse supplied hashes; do not invent media identities or missing metadata. Timeline JSON does not contain the media files.
-- Only Audio and Clip produce sound. Their required `gain` is linear (use 1 for unchanged volume); `gain: 0` mutes a Clip while preserving its picture. `enabled: false` disables both picture and sound. Optional document-level `audio: {gain?: number, enabled?: boolean}` controls the whole mix. There is no core keyframed gain or container gain.
+- Only Audio and Clip produce sound. Their required `gain` is linear (use 1 for unchanged volume); `gain: 0` mutes a Clip while preserving its picture. `enabled: false` disables both picture and sound. Optional document-level `audio: {gain?: number, enabled?: boolean}` controls the whole mix. Audio and Clip can animate a gain multiplier with `animationIds`; container gain is not supported.

@@ -1,10 +1,12 @@
 
 import {Science, test, expect} from "@e280/science"
+import {AudioSample} from "mediabunny"
 
 import {O} from "../sugar/o.js"
 import {ms} from "../../units/ms.js"
 import {Omni} from "../sugar/omni.js"
 import {fps} from "../../units/fps.js"
+import {Item, Kind} from "../parts/item.js"
 import {Datafile} from "../utils/datafile.js"
 import {Driver} from "../../driver/driver.js"
 import {AudioMix} from "./export/parts/audio-mix.js"
@@ -18,6 +20,7 @@ import {applyGainToPlanar} from "./export/parts/audio-gain.js"
 import {convertAudioChannels} from "./export/parts/audio-channels.js"
 import {createVisualSampler} from "./parts/samplers/visual/sampler.js"
 import {findEarliestStream} from "./parts/samplers/audio/parts/find.js"
+import {applyAnimatedGain, prepGainAnims} from "./parts/samplers/audio/parts/gain.js"
 
 const workerUrl = new URL("../../demo/driver.worker.bundle.min.js", import.meta.url)
 export async function setupTest() {
@@ -43,6 +46,34 @@ const near = (actual: number, expected: number, eps = 1e-6) =>
 	Math.abs(actual - expected) < eps
 
 export default Science.suite({
+
+	"overlapping gain animations multiply": test(async () => {
+		const fade = {id: "fade", kind: Kind.Animation as const, anims: {gain: {
+			terp: "linear" as const, track: [[0, 1], [1000, 0]] as [number, number][],
+		}}}
+		const duck = {id: "duck", kind: Kind.Animation as const, anims: {gain: {
+			terp: "linear" as const, track: [[250, 0.5], [750, 0.5]] as [number, number][],
+		}}}
+		const item = {animationIds: [fade.id, duck.id]} as Item.Audio
+		const items = new Map([[fade.id, fade], [duck.id, duck]])
+		const curve = prepGainAnims(item, items)!
+		expect(near(curve(500), 0.25)).ok()
+		expect(near(curve(100), 0.9)).ok()
+		expect(near(curve(1100), 1)).ok()
+		expect(near(prepGainAnims({...item, animationIds: [duck.id, fade.id]}, items)!(500), 0.25)).ok()
+	}),
+
+	"gain animation follows item-local time at changed playback speed": test(async () => {
+		const sample = new AudioSample({format: "f32-planar", sampleRate: 48000, numberOfChannels: 1,
+			timestamp: 0, data: new Float32Array(48000).fill(1)})
+		const output = applyAnimatedGain(sample, 250, 2, time => time / 1000)
+		const values = new Float32Array(output.numberOfFrames)
+		output.copyTo(values, {planeIndex: 0, format: "f32-planar"})
+		expect(near(values[0], 0.25)).is(true)
+		expect(near(values[24000], 0.5)).is(true)
+		output.close()
+		sample.close()
+	}),
 
 	"empty transform animation tracks resolve to identity transform defaults": test(async () => {
 		const transform = resolveTransformAnimation(ms(100), {

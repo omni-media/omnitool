@@ -8,14 +8,18 @@ const resolveScalar =(
 	terp: Anim<Keyframes>["terp"],
 	fallback = 0,
 ): number => {
-	if (keys.length === 0)
-		return fallback
+	const sorted = keys.length > 1 ? [...keys].sort((a, b) => a[0] - b[0]) : keys
+	return resolveSortedScalar(time, sorted, terp, fallback)
+}
 
-	if (keys.length === 1)
-		return keys[0][1]
-
-	const sorted = [...keys].sort((a, b) => a[0] - b[0])
-
+const resolveSortedScalar = (
+	time: number,
+	sorted: Keyframes,
+	terp: Anim<Keyframes>["terp"],
+	fallback = 0,
+): number => {
+	if (sorted.length === 0) return fallback
+	if (sorted.length === 1) return sorted[0][1]
 	if (time <= sorted[0][0])
 		return sorted[0][1]
 
@@ -60,4 +64,8 @@ export const resolveScalarAnimation =(
 	time: number,
 	anim: ScalarAnimation,
 ): number => resolveScalar(time, anim.track, anim.terp)
-
+/** Prepare a scalar animation for repeated evaluation without sorting its keyframes each time. */
+export const prepareScalarAnimation = (anim: ScalarAnimation) => {
+	const keys = [...anim.track].sort((a, b) => a[0] - b[0])
+	return (time: number) => resolveSortedScalar(time, keys, anim.terp)
+}

@@ -1,17 +1,21 @@
 
 import {AudioSampleSink} from "mediabunny"
-import {stretchSamples} from "./stretch.js"
 
 import {AudioSinkPool} from "./sink.js"
 import {ActiveStream} from "./types.js"
+import {stretchSamples} from "./stretch.js"
 import {itemsFrom} from "../../../handy.js"
 import {Kind} from "../../../../../parts/item.js"
 import {seconds} from "../../../../../../units/seconds.js"
+import {TimelineFile} from "../../../../../parts/basics.js"
+import {applyAnimatedGain, prepGainAnims} from "./gain.js"
 
 export async function initStreams(
 	pool: AudioSinkPool,
-	items: ReturnType<typeof itemsFrom>
+	items: ReturnType<typeof itemsFrom>,
+	timeline: TimelineFile
 ): Promise<ActiveStream[]> {
+	const timelineItems = new Map(timeline.items.map(item => [item.id, item]))
 	const streams = await Promise.all(
 		items.map(async ({item, localTime, timelineStart, ancestors}) => {
 			if (item.kind !== Kind.Audio && item.kind !== Kind.Clip)
@@ -35,6 +39,7 @@ export async function initStreams(
 			const preservePitch = item.speed.preservePitch && speed !== 1
 			const iter = preservePitch ? stretchSamples(source, speed, start, (mediaEnd - mediaTime) / 1000) : source
 			const outputSpeed = preservePitch ? 1 : speed
+			const animatedGain = prepGainAnims(item, timelineItems)
 
 			const first = await iter.next()
 			if (first.done)
@@ -49,14 +54,21 @@ export async function initStreams(
 				speed: outputSpeed,
 				get currentSample() {return currentSample},
 				timelineTime: () => seconds(timestamp()),
-				output: () => ({
-					itemId: item.id,
-					sample: currentSample,
-					timestamp: timestamp(),
-					gain: item.gain,
-					speed: outputSpeed
-				}),
+				output: () => {
+					const time = timestamp()
+					const localTime = (time - timelineStart / 1000) * 1000
+					return {
+						itemId: item.id,
+						sample: animatedGain
+							? applyAnimatedGain(currentSample, localTime, outputSpeed, animatedGain)
+							: currentSample,
+						timestamp: time,
+						gain: item.gain,
+						speed: outputSpeed
+					}
+				},
 				advance: async () => {
+					if (animatedGain) currentSample.close()
 					const result = await iter.next()
 					if (result.done)
 						return false

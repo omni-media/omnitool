@@ -22,9 +22,16 @@ export const visualAnimations = {
 	},
 } as const satisfies Record<string, AnimationDefinition>
 
-// const audioAnimations = {}
+export const audioAnimations = {
+	gain: {
+		type: "scalar",
+		defaultTerp: "linear",
+		channels: [{type: "number", default: 1, unit: "ratio"}],
+	},
+} as const satisfies Record<string, AnimationDefinition>
 
 export const animatableProperties = {
 	...visualAnimations,
+	...audioAnimations,
 } as const
 

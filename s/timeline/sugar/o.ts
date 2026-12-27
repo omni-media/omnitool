@@ -8,15 +8,15 @@ import {FilterAction, FilterActions} from "../parts/filters.js"
 import {ContainerArgs, parseContainerArgs} from "./container.js"
 import {filters, FilterParams, FilterType} from "../parts/filters.js"
 import {Transcription} from "../../features/speech/transcribe/types.js"
-import {Crop, FilterableItem, Item, ItemBase, Kind, Speed, VisualAnimatableItem} from "../parts/item.js"
-import {animationPresets, makeAnimationPresets, visualAnimations} from "../parts/animations/registry.js"
+import {Crop, FilterableItem, Item, ItemBase, Kind, Speed, AnimatableItem, VisualAnimatableItem} from "../parts/item.js"
+import {animationPresets, makeAnimationPresets, animatableProperties} from "../parts/animations/registry.js"
 import {TransitionAction, TransitionActions, transitions, TransitionName} from "../parts/transitions.js"
 import {AnimationPreset, PresetAnimateAction, PresetAnimateActions, PresetAnimation, PresetOptions} from "../parts/animations/types.js"
 import {CaptionAction, CaptionActions, captionDuration, CaptionOptions, CaptionPreset, captionPresets, CaptionSourceItem} from "../parts/captions.js"
-import {AnimateAction, Interpolation, Keyframes, ScalarAnimation, Transform, TransformAnimation, VisualAnimationInput, VisualAnimationValue, VisualAnimations} from "../types.js"
+import {AnimateAction, Interpolation, Keyframes, ScalarAnimation, Transform, TransformAnimation, AnimationInput, AnimationValue, Animations, AnimationTarget} from "../types.js"
 
-type VisualAnimateActions = {
-	[TKey in keyof VisualAnimations]-?: AnimateAction<TKey>
+type AnimateActions = {
+	[TKey in keyof Animations]-?: AnimateAction<TKey>
 }
 
 type ContainerFactory<T extends Item.Sequence | Item.Stack> = {
@@ -72,7 +72,7 @@ export class O {
 		return item
 	}
 
-	#registerAnimation = (anims: VisualAnimations): Item.Animation => {
+	#registerAnimation = (anims: Animations): Item.Animation => {
 		const item: Item.Animation = {
 			id: this.#getId(),
 			kind: Kind.Animation,
@@ -82,7 +82,7 @@ export class O {
 		return item
 	}
 
-	#attachAnimation = <T extends VisualAnimatableItem>(item: T, animation: Item.Animation): T => {
+	#attachAnimation = <T extends AnimatableItem>(item: T, animation: Item.Animation): T => {
 		const next = {
 			...item,
 			animationIds: [...(item.animationIds ?? []), animation.id]
@@ -131,27 +131,27 @@ export class O {
 
 	filter = this.#makeFilters()
 
-	#makeAnimationValue = <TKey extends keyof VisualAnimations>(
+	#makeAnimationValue = <TKey extends keyof Animations>(
 		key: TKey,
 		terp: Interpolation,
-		track: VisualAnimationInput<TKey>
-	): VisualAnimationValue<TKey> =>
+		track: AnimationInput<TKey>
+	): AnimationValue<TKey> =>
 		(
 			key === "transform"
 				? anim.transform(terp, track as Keyframes<Transform>)
 				: anim.scalar(terp, track as Keyframes)
-		) as VisualAnimationValue<TKey>
+		) as AnimationValue<TKey>
 
-	#makeAnimate = <TKey extends keyof VisualAnimations>(key: TKey): AnimateAction<TKey> => {
-		const make = (terp: Interpolation, track: VisualAnimationInput<TKey>) =>
+	#makeAnimate = <TKey extends keyof Animations>(key: TKey): AnimateAction<TKey> => {
+		const make = (terp: Interpolation, track: AnimationInput<TKey>) =>
 			this.#registerAnimation({
 				[key]: this.#makeAnimationValue(key, terp, track)
-			} as Pick<VisualAnimations, TKey>)
+			} as Pick<Animations, TKey>)
 
-		const action = (<T extends VisualAnimatableItem>(
+		const action = (<T extends AnimationTarget<TKey>>(
 			item: T,
 			terp: Interpolation,
-			track: VisualAnimationInput<TKey>
+			track: AnimationInput<TKey>
 		): T => {
 			const animation = make(terp, track)
 			return this.#attachAnimation(item, animation)
@@ -181,10 +181,10 @@ export class O {
 		return action
 	}
 
-	#makeAnimateActions = (): VisualAnimateActions => {
-		const entries = Object.keys(visualAnimations)
-			.map(key => [key, this.#makeAnimate(key as keyof VisualAnimations)])
-		return Object.fromEntries(entries) as VisualAnimateActions
+	#makeAnimateActions = (): AnimateActions => {
+		const entries = Object.keys(animatableProperties)
+			.map(key => [key, this.#makeAnimate(key as keyof Animations)])
+		return Object.fromEntries(entries) as AnimateActions
 	}
 
 	#makePresetAnimateActions = (): PresetAnimateActions => {

@@ -15,7 +15,7 @@ export function createAudioSampler(resolveMedia: (hash: string) => DecoderSource
 	return {
 		async *sampleAudio(timeline: TimelineFile, from: Ms, targetSampleRate?: number) {
 			const items = itemsFrom({timeline, from})
-			const streams = await initStreams(sinkPool, items)
+			const streams = await initStreams(sinkPool, items, timeline)
 
 			try {
 				while (streams.length > 0) {

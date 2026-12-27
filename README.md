@@ -409,7 +409,7 @@ const timeline = omni.timeline(o => {
 })
 ```
 
-Animations:
+## 🎬 Animations
 
 ```ts
 const timeline = omni.timeline(o => {
@@ -433,6 +433,13 @@ const timeline = omni.timeline(o => {
 		title
 	)
 })
+```
+
+Animate a clip's gain:
+
+```ts
+const audio = o.audio(clip)
+o.animate.gain(audio, "linear", [[0, 0], [1000, 1]]) // fade in over one second
 ```
 
 Built-in transform animations:
@@ -530,7 +537,7 @@ Object.entries(animationPresets).forEach(([preset, meta]) => {
 })
 ```
 
-Animatable properties describe what can be keyframed, such as `transform` and `opacity`.
+Animatable properties describe what can be keyframed, such as `transform`, `opacity` and `gain`.
 Animation presets describe built-in recipes, such as `slideIn` and `fadeIn`.
 Use `animationPresets` to list available recipes, and `o.animate.presets` to create animation items.
 Use `o.animate` to create or apply animation items.

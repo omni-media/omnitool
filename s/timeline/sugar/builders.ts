@@ -11,13 +11,13 @@ import {filters, FilterParams, FilterType} from "../parts/filters.js"
 import {CaptionOptions, CaptionSourceItem} from "../parts/captions.js"
 import {Transcription} from "../../features/speech/transcribe/types.js"
 import {AnimationPreset, PresetOptions} from "../parts/animations/types.js"
-import {animationPresets, visualAnimations} from "../parts/animations/registry.js"
+import {animationPresets, animatableProperties} from "../parts/animations/registry.js"
 import {Crop, FilterableItem, Item, ItemBase, Speed, VisualAnimatableItem} from "../parts/item.js"
-import {AnimateAction, Interpolation, Transform, VisualAnimationInput, VisualAnimations} from "../types.js"
+import {AnimateAction, Interpolation, Transform, AnimationInput, Animations, AnimationTarget} from "../types.js"
 
 export type Build<T extends Item.Any = Item.Any> = (o: O) => T
-type BuildVisualAnimateActions = {
-	[TKey in keyof VisualAnimations]-?: BuildAnimateAction<TKey>
+type BuildAnimateActions = {
+	[TKey in keyof Animations]-?: BuildAnimateAction<TKey>
 }
 type BuildPresetAnimateActions = {
 	[TKey in AnimationPreset]: BuildPresetAnimateAction
@@ -148,13 +148,13 @@ interface BuildFilterAction<TFilter extends FilterType> {
 	make(params?: FilterParams<TFilter>): Build<Item.Filter<TFilter>>
 }
 
-interface BuildAnimateAction<TKey extends keyof VisualAnimations = keyof VisualAnimations> {
-	<T extends VisualAnimatableItem>(
+interface BuildAnimateAction<TKey extends keyof Animations = keyof Animations> {
+	<T extends AnimationTarget<TKey>>(
 		item: Build<T>,
 		terp: Interpolation,
-		track: VisualAnimationInput<TKey>
+		track: AnimationInput<TKey>
 	): Build<T>
-	make(terp: Interpolation, track: VisualAnimationInput<TKey>): Build<Item.Animation>
+	make(terp: Interpolation, track: AnimationInput<TKey>): Build<Item.Animation>
 }
 
 interface BuildPresetAnimateAction {
@@ -188,22 +188,22 @@ function makeFilters(): BuildFilterActions {
 
 export const filter = makeFilters()
 
-function makeAnimate<TKey extends keyof VisualAnimations>(
+function makeAnimate<TKey extends keyof Animations>(
 	get: (o: O) => AnimateAction<TKey>
 ): BuildAnimateAction<TKey> {
-	const action = (<T extends VisualAnimatableItem>(
+	const action = (<T extends AnimationTarget<TKey>>(
 		item: Build<T>,
 		terp: Interpolation,
-		track: VisualAnimationInput<TKey>
+		track: AnimationInput<TKey>
 	): Build<T> => o => get(o)(item(o), terp, track)) as BuildAnimateAction<TKey>
-	action.make = (terp: Interpolation, track: VisualAnimationInput<TKey>) => o => get(o).make(terp, track)
+	action.make = (terp: Interpolation, track: AnimationInput<TKey>) => o => get(o).make(terp, track)
 	return action
 }
 
-function makeAnimateActions(): BuildVisualAnimateActions {
-	const entries = Object.keys(visualAnimations)
-		.map(key => [key, makeAnimate(o => o.animate[key as keyof VisualAnimations] as AnimateAction<any>)])
-	return Object.fromEntries(entries) as BuildVisualAnimateActions
+function makeAnimateActions(): BuildAnimateActions {
+	const entries = Object.keys(animatableProperties)
+		.map(key => [key, makeAnimate(o => o.animate[key as keyof Animations] as AnimateAction<any>)])
+	return Object.fromEntries(entries) as BuildAnimateActions
 }
 
 function makePresetAnimate(

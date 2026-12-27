@@ -3,8 +3,8 @@ import {TextStyleOptions} from "pixi.js"
 
 import {Id, Hash} from "./basics.js"
 import {Ms} from "../../units/ms.js"
+import {Transform, Animations} from "../types.js"
 import type {TransitionName} from "./transitions.js"
-import {Transform, VisualAnimations} from "../types.js"
 import type {FilterParams, FilterType} from "./filters.js"
 import type {Transcription} from "../../features/speech/transcribe/types.js"
 
@@ -53,7 +53,7 @@ export namespace Item {
 	export type Animation = {
 		id: Id
 		kind: Kind.Animation
-		anims: VisualAnimations
+		anims: Animations
 		enabled?: boolean
 	}
 
@@ -117,6 +117,7 @@ export namespace Item {
 		duration: number
 		speed: Speed
 		gain: number
+		animationIds?: Id[]
 	} & ItemBase
 
 	export type Clip = {
@@ -188,6 +189,8 @@ export namespace Item {
 export type ContainerItem = Item.Sequence | Item.Stack
 export type NonContainerItem = Exclude<Item.Any, ContainerItem>
 export type FilterableItem = Item.Sequence | Item.Stack | Item.Video | Item.Clip | Item.Image | Item.Text | Item.Caption
+export type AudioAnimatableItem = Item.Audio | Item.Clip
+export type AnimatableItem = AudioAnimatableItem | VisualAnimatableItem
 export type VisualAnimatableItem = Item.Video | Item.Clip | Item.Image | Item.Text | Item.Caption
 
 export type PlayableItem = Item.Any & {

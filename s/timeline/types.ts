@@ -1,4 +1,4 @@
-import {Item, VisualAnimatableItem} from "./parts/item.js"
+import {Item, AudioAnimatableItem, VisualAnimatableItem} from "./parts/item.js"
 
 export type Interpolation =
 	| "linear"
@@ -37,22 +37,28 @@ export type VisualAnimations = {
 	transform?: TransformAnimation
 }
 
-export type VisualAnimationInput<TKey extends keyof VisualAnimations> =
-	TKey extends "transform" ? Keyframes<Transform> : Keyframes
-
-export type VisualAnimationValue<TKey extends keyof VisualAnimations> =
-	TKey extends "transform" ? TransformAnimation : ScalarAnimation
-
-export interface AnimateAction<TKey extends keyof VisualAnimations = keyof VisualAnimations> {
-	<T extends VisualAnimatableItem>(
-		item: T,
-		terp: Interpolation,
-		track: VisualAnimationInput<TKey>
-	): T
-	make(terp: Interpolation, track: VisualAnimationInput<TKey>): Item.Animation
+export type AudioAnimations = {
+	gain?: ScalarAnimation
 }
 
-// export type Animations = Anim<TrackTransform>
+export type Animations = VisualAnimations & AudioAnimations
+export type AnimationTarget<TKey extends keyof Animations> =
+	TKey extends "gain" ? AudioAnimatableItem : VisualAnimatableItem
+
+export type AnimationInput<TKey extends keyof Animations> =
+	TKey extends "transform" ? Keyframes<Transform> : Keyframes
+
+export type AnimationValue<TKey extends keyof Animations> =
+	TKey extends "transform" ? TransformAnimation : ScalarAnimation
+
+export interface AnimateAction<TKey extends keyof Animations = keyof Animations> {
+	<T extends AnimationTarget<TKey>>(
+		item: T,
+		terp: Interpolation,
+		track: AnimationInput<TKey>
+	): T
+	make(terp: Interpolation, track: AnimationInput<TKey>): Item.Animation
+}
 
 export type TransformOptions = {
   position?: Vec2

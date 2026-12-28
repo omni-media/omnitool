@@ -21,6 +21,7 @@ export class Filmstrip {
 
 	private constructor(
 		videoTrack: InputVideoTrack,
+		private firstTimestamp: number,
 		private duration: number,
 		private options: FilmstripOptions
 	) {
@@ -37,6 +38,7 @@ export class Filmstrip {
 			const duration = await videoTrack.computeDuration()
 			return new Filmstrip(
 				videoTrack,
+				await videoTrack.getFirstTimestamp(),
 				duration, {
 					frequency: options.frequency ?? 1,
 					canvasSinkOptions: options.canvasSinkOptions ?? {width: 80, height: 50, fit: "fill"},
@@ -60,7 +62,7 @@ export class Filmstrip {
 		const [rangeStart, rangeEnd] = this.#activeRange
 		const neededTimestamps = new Set<number>()
 		for (
-			let timestamp = Math.max(0, rangeStart);
+			let timestamp = Math.max(0, this.firstTimestamp, rangeStart);
 			timestamp <= rangeEnd;
 			timestamp += this.options.frequency
 		) {

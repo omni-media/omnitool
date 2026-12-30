@@ -52,6 +52,7 @@ export class Compositor {
 	// objects rendered for current Composition
 	#activeObjects = new Map<Id, {sprite: Container, dispose: () => void}>()
 	#cropMasks = new WeakMap<Container, Graphics>()
+	#styledTexts = new WeakSet<Text>()
 
 	resize(width: number, height: number) {
 		this.pixi.renderer.resize(width, height)
@@ -122,8 +123,12 @@ export class Compositor {
 	) {
 		const sprite = this.#findOrCreate<Text>(layer)!
 		sprite.text = layer.content
-		if (layer.style)
+		if (layer.style) {
 			sprite.style = layer.style
+			this.#styledTexts.add(sprite)
+		} else if (this.#styledTexts.delete(sprite)) {
+			sprite.style = {}
+		}
 		this.#applyTransform(sprite, layer.matrix)
 		this.#applyAlpha(sprite, layer.alpha)
 		this.#applyCrop(sprite, layer.crop)

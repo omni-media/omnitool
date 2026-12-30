@@ -139,8 +139,8 @@ export function gap(duration: number, options?: ItemBase): Build<Item.Gap> {
 	return o => o.gap(duration, options)
 }
 
-export function spatial(transform?: Transform, crop?: Crop): Build<Item.Spatial> {
-	return o => o.spatial(transform, crop)
+export function spatial(transform?: Transform, crop?: Crop, origin?: [number, number]): Build<Item.Spatial> {
+	return o => o.spatial(transform, crop, origin)
 }
 
 interface BuildFilterAction<TFilter extends FilterType> {

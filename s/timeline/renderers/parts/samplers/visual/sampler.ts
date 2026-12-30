@@ -1,4 +1,5 @@
 
+import {TextBounds} from "./parts/text-bounds.js"
 import {VideoSink} from "./parts/video-sink.js"
 import {ImageSink} from "./parts/image-sink.js"
 import {sampleVisual} from "./parts/sample.js"
@@ -11,6 +12,7 @@ export function createVisualSampler(
 	resolveMedia: (hash: string) => DecoderSource | undefined,
 	sampleVideo?: VideoSampler
 ) {
+	const textBounds = new TextBounds()
 	const imageSink = new ImageSink(resolveMedia)
 	const videoSink = new VideoSink(resolveMedia)
 	const imageSampler = createDefaultImageSampler(imageSink)
@@ -25,7 +27,7 @@ export function createVisualSampler(
 			if (!root)
 				return []
 
-			return sampleVisual({imageSampler, videoSampler, timeline, items}, root, timecode, [])
+			return sampleVisual({imageSampler, videoSampler, textBounds, timeline, items}, root, timecode, [])
 		}
 	}
 }

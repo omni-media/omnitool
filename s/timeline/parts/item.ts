@@ -46,6 +46,8 @@ export namespace Item {
 		id: Id
 		kind: Kind.Spatial
 		transform: Transform
+		/** Normalized point around which rotation and scale are applied. Defaults to the center. */
+		origin?: [number, number]
 		crop?: Crop
 		enabled?: boolean
 	}

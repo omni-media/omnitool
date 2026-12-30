@@ -20,7 +20,7 @@ export async function sampleVisual(
 	if ("enabled" in item && item.enabled === false)
 		return item.kind === Kind.Gap ? [{id: item.id, kind: "gap"}] : []
 
-	const matrix = computeWorldMatrix(ctx.items, ancestors, item, time)
+	const matrixFor = (bounds: [number, number]) => computeWorldMatrix(ctx.items, ancestors, item, time, bounds)
 	const alpha = computeOpacity(ctx, item, time)
 	const crop = "spatialId" in item && item.spatialId
 		? (ctx.items.get(item.spatialId) as Item.Spatial | undefined)?.crop
@@ -54,14 +54,14 @@ export async function sampleVisual(
 			if (!options.allowHandles && (time < 0 || time >= item.duration)) return []
 
 			const frame = await ctx.videoSampler(item, time)
-			return frame ? [{kind: "image", frame, matrix, alpha, crop, filters, id: item.id}] : []
+			return frame ? [{kind: "image", frame, matrix: matrixFor([frame.displayWidth, frame.displayHeight]), alpha, crop, filters, id: item.id}] : []
 		}
 
 		case Kind.Image: {
 			if (!options.allowHandles && (time < 0 || time >= item.duration)) return []
 
 			const frame = await ctx.imageSampler(item, time)
-			return frame ? [{kind: "image", frame, matrix, alpha, crop, filters, id: item.id}] : []
+			return frame ? [{kind: "image", frame, matrix: matrixFor([frame.displayWidth, frame.displayHeight]), alpha, crop, filters, id: item.id}] : []
 		}
 
 		case Kind.Text: {
@@ -72,7 +72,9 @@ export async function sampleVisual(
 				: undefined
 			const style = textStyle?.enabled !== false ? textStyle?.style : undefined
 
-			return [{id: item.id, kind: "text", content: item.content, style, matrix, alpha, crop, filters}]
+			return [{id: item.id, kind: "text", content: item.content, style,
+				matrix: matrixFor(ctx.textBounds.measure(item.id, item.content, style)),
+				alpha, crop, filters}]
 		}
 
 		case Kind.Caption: {
@@ -93,7 +95,9 @@ export async function sampleVisual(
 				: undefined
 			const style = textStyle?.enabled !== false ? textStyle?.style : undefined
 
-			return [{id: item.id, kind: "text", content: segment.text, style, matrix, alpha, crop, filters}]
+			return [{id: item.id, kind: "text", content: segment.text, style,
+				matrix: matrixFor(ctx.textBounds.measure(item.id, segment.text, style)),
+				alpha, crop, filters}]
 		}
 
 		case Kind.Gap: {

@@ -1,9 +1,9 @@
 
 import {ms, Ms} from '../../../units/ms.js'
 import {Id, TimelineFile} from '../../parts/basics.js'
-import {Keyframes, TransformAnimation} from '../../types.js'
 import {SampleContext} from './samplers/visual/parts/types.js'
-import {I6, Mat6, mul6, transformToMat6} from '../../utils/matrix.js'
+import {applyTransform6, I6, Mat6} from '../../utils/matrix.js'
+import {Keyframes, Transform, TransformAnimation} from '../../types.js'
 import {ContainerItem, Item, Kind, PlayableItem} from '../../parts/item.js'
 import {resolveScalarAnimation, resolveTransformAnimation} from '../../utils/anim.js'
 
@@ -107,6 +107,7 @@ export function computeWorldMatrix(
 	ancestors: AncestorAt[],
 	item: Item.Any,
 	localTime: Ms,
+	bounds?: [number, number],
 ): Mat6 {
 	let world = I6
 
@@ -114,7 +115,7 @@ export function computeWorldMatrix(
 		world = applySpatialIfAny(items, ancestor.item, world, ancestor.localTime)
 	}
 
-	return applySpatialIfAny(items, item, world, localTime)
+	return applySpatialIfAny(items, item, world, localTime, bounds)
 }
 
 function applySpatialIfAny(
@@ -122,24 +123,25 @@ function applySpatialIfAny(
 	item: Item.Any,
 	parentMatrix: Mat6,
 	time: Ms,
+	bounds?: [number, number],
 ) {
 	let matrix = parentMatrix
-	if ("spatialId" in item && item.spatialId) {
-		const spatial = items.get(item.spatialId) as Item.Spatial | undefined
-		if (spatial && spatial.enabled !== false) {
-			const local = transformToMat6(spatial.transform)
-			matrix = mul6(local, matrix)
-		}
+	const spatial = "spatialId" in item && item.spatialId
+		? items.get(item.spatialId) as Item.Spatial | undefined
+		: undefined
+	function apply(transform: Transform) {
+		matrix = applyTransform6(matrix, transform, bounds, spatial?.origin)
 	}
 
-	if ("animationIds" in item && item.animationIds) {
-		for (const id of item.animationIds) {
+	if (spatial && spatial.enabled !== false)
+		apply(spatial.transform)
+
+	if ("animationIds" in item) {
+		for (const id of item.animationIds ?? []) {
 			const animation = items.get(id) as Item.Animation | undefined
 			const anim = animation?.anims.transform
-			if (animation?.enabled !== false && anim && transformActiveAt(anim, time)) {
-				const local = transformToMat6(resolveTransformAnimation(time, anim))
-				matrix = mul6(local, matrix)
-			}
+			if (animation?.enabled !== false && anim && transformActiveAt(anim, time))
+				apply(resolveTransformAnimation(time, anim))
 		}
 	}
 
@@ -464,7 +466,7 @@ function keyframesActiveAt(keys: Keyframes, time: Ms) {
 	return time >= start && time <= end
 }
 
-function transformActiveAt(anim: TransformAnimation, time: Ms) {
+export function transformActiveAt(anim: TransformAnimation, time: Ms) {
 	return (
 		keyframesActiveAt(anim.track.position.x, time) ||
 		keyframesActiveAt(anim.track.position.y, time) ||

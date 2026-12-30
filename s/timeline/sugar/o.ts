@@ -61,12 +61,13 @@ export class O {
 		return item
   }
 
-	spatial = (value?: Transform, crop?: Crop): Item.Spatial => {
+	spatial = (value?: Transform, crop?: Crop, origin?: [number, number]): Item.Spatial => {
 		const item: Item.Spatial = {
 			id: this.#getId(),
 			kind: Kind.Spatial,
 			transform: value ?? transform(),
 			crop,
+			origin,
 		}
 		this.register(item)
 		return item

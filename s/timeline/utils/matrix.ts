@@ -29,13 +29,31 @@ export const mul6 = (local: Mat6, parent: Mat6): Mat6 => {
 	]
 }
 
-export const mat6ToTransform = (mat: Mat6Obj): Transform => {
+/** Apply a transform around the item's normalized origin when bounds are known. */
+export function applyTransform6(
+	matrix: Mat6, transform: Transform,
+	bounds?: [number, number], origin: [number, number] = [0.5, 0.5],
+): Mat6 {
+	const local = transformToMat6(transform)
+	if (bounds) {
+		const [a, b, c, d, tx, ty] = matrix
+		const x = bounds[0] * origin[0], y = bounds[1] * origin[1]
+		const px = a * x + c * y + tx
+		const py = b * x + d * y + ty
+		local[4] += px - local[0] * px - local[2] * py
+		local[5] += py - local[1] * px - local[3] * py
+	}
+	return mul6(local, matrix)
+}
+
+export const mat6ToTransform = (mat: Mat6Obj, origin: [number, number] = [0, 0]): Transform => {
 	const scaleX = Math.hypot(mat.a, mat.b)
 	const scaleY = Math.hypot(mat.c, mat.d)
 	const rotation = Math.atan2(mat.b, mat.a) * (180 / Math.PI)
 
 	return [
-		[mat.tx, mat.ty],
+		[mat.tx - origin[0] + mat.a * origin[0] + mat.c * origin[1],
+			mat.ty - origin[1] + mat.b * origin[0] + mat.d * origin[1]],
 		[scaleX, scaleY],
 		rotation,
 	]

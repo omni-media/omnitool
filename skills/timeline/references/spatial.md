@@ -10,4 +10,4 @@ Optional `origin: [x,y]` uses normalized coordinates relative to the uncropped b
 
 Optional `crop` is `[top,right,bottom,left]`, fractions of local bounds removed from each edge. Use values from 0 to 1 with opposing sums below 1 for a visible result. Cropping masks pixels without resizing or repositioning the object. Current sampler reads crop directly from the leaf's Spatial even if that Spatial has `enabled: false`; clear crop explicitly when removing it. Container crop is not propagated.
 
-Container spatial transforms affect descendants. Current multiplication order is `local × accumulatedParent`, followed by animated transforms in `animationIds` order. Prefer a leaf transform for simple placement; do not assume ordinary parent-first scene-graph composition for nested transforms.
+Container spatial transforms affect descendants. Current multiplication order is `local × accumulatedParent`, with animated properties resolved before multiplication. Prefer a leaf transform for simple placement; do not assume ordinary parent-first scene-graph composition for nested transforms.

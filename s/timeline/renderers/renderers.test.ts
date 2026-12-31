@@ -52,14 +52,14 @@ export default Science.suite({
 			terp: "linear" as const, track: [[0, 1], [1000, 0]] as [number, number][],
 		}}}
 		const duck = {id: "duck", kind: Kind.Animation as const, anims: {gain: {
-			terp: "linear" as const, track: [[250, 0.5], [750, 0.5]] as [number, number][],
+			terp: "linear" as const, additive: true, track: [[200, 1], [250, 0.5], [750, 0.5], [800, 1]] as [number, number][],
 		}}}
 		const item = {animationIds: [fade.id, duck.id]} as Item.Audio
 		const items = new Map([[fade.id, fade], [duck.id, duck]])
 		const curve = prepGainAnims(item, items)!
 		expect(near(curve(500), 0.25)).ok()
 		expect(near(curve(100), 0.9)).ok()
-		expect(near(curve(1100), 1)).ok()
+		expect(near(curve(1100), 0)).ok()
 		expect(near(prepGainAnims({...item, animationIds: [duck.id, fade.id]}, items)!(500), 0.25)).ok()
 	}),
 

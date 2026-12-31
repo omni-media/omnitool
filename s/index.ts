@@ -8,6 +8,6 @@ export {fps, type Fps} from "./units/fps.js"
 export {probe} from "./timeline/parts/probe.js"
 export {mat6ToTransform} from "./timeline/utils/matrix.js"
 export {makeTransition} from "./features/transition/transition.js"
-export {computeItemDuration, transformActiveAt} from "./timeline/renderers/parts/handy.js"
+export {computeItemDuration} from "./timeline/renderers/parts/handy.js"
 
 

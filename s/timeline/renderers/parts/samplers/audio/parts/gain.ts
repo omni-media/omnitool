@@ -3,23 +3,20 @@ import {AudioSample} from "mediabunny"
 import {Item, Kind} from "../../../../../parts/item.js"
 import {prepareScalarAnimation} from "../../../../../utils/anim.js"
 
-/** Resolve gain animations once per stream, using the same active-range behavior as visual animations. */
+/** Resolve gain animations once per stream. All tracks hold outside their keyframe range and multiply together. */
 export function prepGainAnims(item: Item.Audio | Item.Clip, items: Map<string, Item.Any>) {
-	const animations = (item.animationIds ?? []).flatMap(id => {
+	const resolvers = (item.animationIds ?? []).flatMap(id => {
 		const animation = items.get(id)
 		if (animation?.kind !== Kind.Animation || animation.enabled === false || !animation.anims.gain?.track.length)
 			return []
-		const gain = animation.anims.gain
-		const times = gain.track.map(([time]) => time)
-		return [{start: Math.min(...times), end: Math.max(...times), resolve: prepareScalarAnimation(gain)}]
+		return [prepareScalarAnimation(animation.anims.gain)]
 	})
-	if (!animations.length) return
+	if (!resolvers.length) return
 
 	return (time: number) => {
 		let value = 1
-		for (const animation of animations)
-			if (time >= animation.start && time <= animation.end)
-				value *= animation.resolve(time)
+		for (const resolve of resolvers)
+			value *= resolve(time)
 		return value
 	}
 }

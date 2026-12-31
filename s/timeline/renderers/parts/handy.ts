@@ -3,9 +3,14 @@ import {ms, Ms} from '../../../units/ms.js'
 import {Id, TimelineFile} from '../../parts/basics.js'
 import {SampleContext} from './samplers/visual/parts/types.js'
 import {applyTransform6, I6, Mat6} from '../../utils/matrix.js'
-import {Keyframes, Transform, TransformAnimation} from '../../types.js'
+import {ScalarAnimation, TransformAnimation} from '../../types.js'
 import {ContainerItem, Item, Kind, PlayableItem} from '../../parts/item.js'
-import {resolveScalarAnimation, resolveTransformAnimation} from '../../utils/anim.js'
+import {
+	combineTransforms,
+	hasTransformKeyframes,
+	resolveScalarAnimation,
+	resolveTransformAnimation,
+} from '../../utils/anim.js'
 
 export function transitionDurationAfter(timeline: TimelineFile, clipId: Id) {
 	const children = timeline.items
@@ -125,27 +130,25 @@ function applySpatialIfAny(
 	time: Ms,
 	bounds?: [number, number],
 ) {
-	let matrix = parentMatrix
 	const spatial = "spatialId" in item && item.spatialId
 		? items.get(item.spatialId) as Item.Spatial | undefined
 		: undefined
-	function apply(transform: Transform) {
-		matrix = applyTransform6(matrix, transform, bounds, spatial?.origin)
+	const transforms: TransformAnimation[] = []
+	for (const id of "animationIds" in item ? item.animationIds ?? [] : []) {
+		const animation = items.get(id)
+		if (animation?.kind === Kind.Animation && animation.enabled !== false && animation.anims.transform)
+			transforms.push(animation.anims.transform)
 	}
 
-	if (spatial && spatial.enabled !== false)
-		apply(spatial.transform)
+	let value = spatial?.enabled === false ? undefined : spatial?.transform
+	for (const anim of transforms)
+		if (!anim.additive && hasTransformKeyframes(anim))
+			value = resolveTransformAnimation(time, anim, value)
+	for (const anim of transforms)
+		if (anim.additive && hasTransformKeyframes(anim))
+			value = combineTransforms(value ?? [[0, 0], [1, 1], 0], resolveTransformAnimation(time, anim))
 
-	if ("animationIds" in item) {
-		for (const id of item.animationIds ?? []) {
-			const animation = items.get(id) as Item.Animation | undefined
-			const anim = animation?.anims.transform
-			if (animation?.enabled !== false && anim && transformActiveAt(anim, time))
-				apply(resolveTransformAnimation(time, anim))
-		}
-	}
-
-	return matrix
+	return value ? applyTransform6(parentMatrix, value, bounds, spatial?.origin) : parentMatrix
 }
 
 export function walk(
@@ -442,36 +445,19 @@ export function computeOpacity(
 	if (!("animationIds" in item) || item.animationIds === undefined)
 		return 1
 
-	let opacity = 1
+	const opacities: ScalarAnimation[] = []
 	for (const id of item.animationIds) {
-		const animation = ctx.items.get(id) as Item.Animation | undefined
-		const anim = animation?.anims.opacity
-		if (animation?.enabled !== false && anim && keyframesActiveAt(anim.track, time))
+		const animation = ctx.items.get(id)
+		if (animation?.kind === Kind.Animation && animation.enabled !== false && animation.anims.opacity?.track.length)
+			opacities.push(animation.anims.opacity)
+	}
+
+	let opacity = 1
+	for (const anim of opacities)
+		if (!anim.additive)
 			opacity = resolveScalarAnimation(time, anim)
-	}
+	for (const anim of opacities)
+		if (anim.additive)
+			opacity *= resolveScalarAnimation(time, anim)
 	return opacity
-}
-
-function keyframesActiveAt(keys: Keyframes, time: Ms) {
-	if (keys.length === 0)
-		return false
-
-	let start = keys[0][0]
-	let end = keys[0][0]
-	for (const [keyTime] of keys) {
-		start = Math.min(start, keyTime)
-		end = Math.max(end, keyTime)
-	}
-
-	return time >= start && time <= end
-}
-
-export function transformActiveAt(anim: TransformAnimation, time: Ms) {
-	return (
-		keyframesActiveAt(anim.track.position.x, time) ||
-		keyframesActiveAt(anim.track.position.y, time) ||
-		keyframesActiveAt(anim.track.scale.x, time) ||
-		keyframesActiveAt(anim.track.scale.y, time) ||
-		keyframesActiveAt(anim.track.rotation, time)
-	)
 }

@@ -386,6 +386,10 @@ const schema = blur.schema
 
 ## 🧭 Spatial Transforms
 
+Items rotate and scale around their center by default.
+`o.spatial` also accepts a crop (`[top, right, bottom, left]` fractions) and an origin (`[x, y]` fractions).
+Containers use the top-left corner.
+
 ```ts
 import {transform} from "@omnimedia/omnitool"
 
@@ -394,7 +398,7 @@ const timeline = omni.timeline(o => {
 		position: [120, 40],
 		scale: [0.6, 0.6],
 		rotation: 12
-	}))
+	}), [0, 0.1, 0, 0], [0, 0]) // crop 10% from the right; rotate around the top-left corner
 
 	const title = o.text("Lower third", {
 		duration: 2000,
@@ -441,6 +445,8 @@ Animate a clip's gain:
 const audio = o.audio(clip)
 o.animate.gain(audio, "linear", [[0, 0], [1000, 1]]) // fade in over one second
 ```
+
+Keyframes hold their first and last values.
 
 Built-in transform animations:
 

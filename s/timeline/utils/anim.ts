@@ -48,16 +48,17 @@ const resolveSortedScalar = (
 export const resolveTransformAnimation =(
 	time: number,
 	anim: TransformAnimation,
+	base: Transform = [[0, 0], [1, 1], 0],
 ): Transform => ([
 	[
-		resolveScalar(time, anim.track.position.x, anim.terp),
-		resolveScalar(time, anim.track.position.y, anim.terp),
+		resolveScalar(time, anim.track.position.x, anim.terp, base[0][0]),
+		resolveScalar(time, anim.track.position.y, anim.terp, base[0][1]),
 	],
 	[
-		resolveScalar(time, anim.track.scale.x, anim.terp, 1),
-		resolveScalar(time, anim.track.scale.y, anim.terp, 1),
+		resolveScalar(time, anim.track.scale.x, anim.terp, base[1][0]),
+		resolveScalar(time, anim.track.scale.y, anim.terp, base[1][1]),
 	],
-	resolveScalar(time, anim.track.rotation, anim.terp),
+	resolveScalar(time, anim.track.rotation, anim.terp, base[2]),
 ])
 
 export const resolveScalarAnimation =(
@@ -68,4 +69,19 @@ export const resolveScalarAnimation =(
 export const prepareScalarAnimation = (anim: ScalarAnimation) => {
 	const keys = [...anim.track].sort((a, b) => a[0] - b[0])
 	return (time: number) => resolveSortedScalar(time, keys, anim.terp)
+}
+
+export const hasTransformKeyframes = (anim: TransformAnimation): boolean =>
+	anim.track.position.x.length > 0 ||
+	anim.track.position.y.length > 0 ||
+	anim.track.scale.x.length > 0 ||
+	anim.track.scale.y.length > 0 ||
+	anim.track.rotation.length > 0
+
+/** Combine relative channels before constructing the item's matrix. */
+export function combineTransforms(
+	[[x, y], [sx, sy], angle]: Transform,
+	[[dx, dy], [mx, my], rotation]: Transform,
+): Transform {
+	return [[x + dx, y + dy], [sx * mx, sy * my], angle + rotation]
 }

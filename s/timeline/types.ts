@@ -19,8 +19,10 @@ export type TrackVec2 = {
 }
 
 export type Anim<T> = {
-  terp: Interpolation
-  track: T
+	terp: Interpolation
+	track: T
+	/** Compose transform or opacity onto the base value. Gain always multiplies. */
+	additive?: boolean
 }
 
 export type TrackTransform = {

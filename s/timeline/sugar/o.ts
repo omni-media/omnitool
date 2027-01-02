@@ -179,6 +179,16 @@ export class O {
 		}) as PresetAnimateAction
 
 		action.make = make
+		const makeAnchored = (edge: "enter" | "exit", options?: Omit<PresetOptions, "offset">) => {
+			const {from, to, terp} = options ?? {}
+			const duration = options?.duration ?? animationPresets[key].defaults.duration
+			if (!Number.isFinite(duration) || duration <= 0) throw new RangeError("Animation duration must be positive and finite.")
+			const animation: Item.Animation = {...make({duration, from, to, terp} as PresetOptions), label: animationPresets[key].label, anchor: {edge, duration}}
+			this.set<Item.Animation>(animation.id, animation)
+			return animation
+		}
+		action.makeEnter = options => makeAnchored("enter", options)
+		action.makeExit = options => makeAnchored("exit", options)
 		return action
 	}
 
@@ -194,9 +204,32 @@ export class O {
 		return Object.fromEntries(entries) as PresetAnimateActions
 	}
 
+	#makeAudioFade = (name: "fadeIn" | "fadeOut") => {
+		type Options = {duration?: number, offset?: number, from?: number, to?: number, terp?: Interpolation}
+		const make = (options?: Options) => {
+			const duration = options?.duration ?? 700
+			if (!Number.isFinite(duration) || duration <= 0) throw new RangeError("Animation duration must be positive and finite.")
+			const offset = options?.offset ?? 0
+			const from = options?.from ?? (name === "fadeIn" ? 0 : 1)
+			const to = options?.to ?? (name === "fadeIn" ? 1 : 0)
+			return this.animate.gain.make(options?.terp ?? "linear", [[offset, from], [offset + duration, to]])
+		}
+		const makeAnchored = (edge: "enter" | "exit", options?: Omit<Options, "offset">) => {
+			const {from, to, terp} = options ?? {}
+			const duration = options?.duration ?? 700
+			const animation: Item.Animation = {...make({duration, from, to, terp}),
+				label: name === "fadeIn" ? "Fade in" : "Fade out", anchor: {edge, duration}}
+			this.set<Item.Animation>(animation.id, animation)
+			return animation
+		}
+		return {make, makeEnter: (options?: Omit<Options, "offset">) => makeAnchored("enter", options),
+			makeExit: (options?: Omit<Options, "offset">) => makeAnchored("exit", options)}
+	}
+
 	animate = {
 		...this.#makeAnimateActions(),
 		presets: this.#makePresetAnimateActions(),
+		audioPresets: {fadeIn: this.#makeAudioFade("fadeIn"), fadeOut: this.#makeAudioFade("fadeOut")},
 	}
 
 	sequence: ContainerFactory<Item.Sequence> = (...args: ContainerArgs<Item.Any>) => {

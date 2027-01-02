@@ -73,6 +73,8 @@ export type PresetOptions = MotionAnimationOptions | ScalarAnimationOptions
 export interface PresetAnimateAction {
 	<T extends VisualAnimatableItem>(item: T, options?: PresetOptions): T
 	make(options?: PresetOptions): Item.Animation
+	makeEnter(options?: Omit<PresetOptions, "offset">): Item.Animation
+	makeExit(options?: Omit<PresetOptions, "offset">): Item.Animation
 }
 
 export type PresetAnimateActions = {

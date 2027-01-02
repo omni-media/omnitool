@@ -56,6 +56,11 @@ export namespace Item {
 		id: Id
 		kind: Kind.Animation
 		anims: Animations
+		label?: string
+		anchor?: {
+			edge: "enter" | "exit"
+			duration: number
+		}
 		enabled?: boolean
 	}
 

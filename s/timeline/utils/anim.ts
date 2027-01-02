@@ -1,5 +1,6 @@
 
 import {resolveTerp} from "./terps.js"
+import type {Item} from "../parts/item.js"
 import {Anim, Keyframes, ScalarAnimation, Transform, TransformAnimation} from "../types.js"
 
 const resolveScalar =(
@@ -85,3 +86,26 @@ export function combineTransforms(
 ): Transform {
 	return [[x + dx, y + dy], [sx * mx, sy * my], angle + rotation]
 }
+
+/** Prepare the mapping from item-local time to an animation's keyframe time. */
+export function prepareAnimationTime(animation: Item.Animation, itemDuration: number) {
+	const anchor = animation.anchor
+	if (!anchor) return (time: number) => time
+
+	const {gain, opacity, transform} = animation.anims
+	const tracks = [gain?.track, opacity?.track, transform?.track.position.x, transform?.track.position.y,
+		transform?.track.scale.x, transform?.track.scale.y, transform?.track.rotation]
+	let end = 0
+	for (const track of tracks)
+		for (const [time] of track ?? []) end = Math.max(end, time)
+
+	const effective = Math.min(anchor.duration, itemDuration)
+	if (effective <= 0) return (_time: number) => 0
+	const start = anchor.edge === "enter" ? 0 : itemDuration - effective
+	return (time: number) => (time - start) * end / effective
+}
+
+export function animationTime(animation: Item.Animation, itemDuration: number, time: number) {
+	return animation.anchor ? prepareAnimationTime(animation, itemDuration)(time) : time
+}
+

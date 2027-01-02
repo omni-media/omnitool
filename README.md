@@ -472,6 +472,16 @@ const fadeIn = o.animate.presets.fadeIn.make()
 const fadeOut = o.animate.presets.fadeOut.make(animOut)
 ```
 
+Anchor a preset to an item’s edge with `makeEnter` or `makeExit`:
+
+```ts
+const entrance = o.animate.presets.slideIn.makeEnter({duration: 700})
+const exit = o.animate.presets.fadeOut.makeExit({duration: 700})
+const audioFade = o.animate.audioPresets.fadeOut.makeExit({duration: 700})
+```
+
+Anchored presets follow the item’s edges and fit shorter items automatically.
+
 Animation application:
 
 ```ts

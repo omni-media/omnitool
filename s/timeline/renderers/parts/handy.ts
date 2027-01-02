@@ -6,6 +6,7 @@ import {applyTransform6, I6, Mat6} from '../../utils/matrix.js'
 import {ScalarAnimation, TransformAnimation} from '../../types.js'
 import {ContainerItem, Item, Kind, PlayableItem} from '../../parts/item.js'
 import {
+	animationTime,
 	combineTransforms,
 	hasTransformKeyframes,
 	resolveScalarAnimation,
@@ -133,18 +134,18 @@ function applySpatialIfAny(
 	const spatial = "spatialId" in item && item.spatialId
 		? items.get(item.spatialId) as Item.Spatial | undefined
 		: undefined
-	const transforms: TransformAnimation[] = []
+	const transforms: {anim: TransformAnimation, time: number}[] = []
 	for (const id of "animationIds" in item ? item.animationIds ?? [] : []) {
 		const animation = items.get(id)
 		if (animation?.kind === Kind.Animation && animation.enabled !== false && animation.anims.transform)
-			transforms.push(animation.anims.transform)
+			transforms.push({anim: animation.anims.transform, time: animationTime(animation, "duration" in item ? item.duration : Infinity, time)})
 	}
 
 	let value = spatial?.enabled === false ? undefined : spatial?.transform
-	for (const anim of transforms)
+	for (const {anim, time} of transforms)
 		if (!anim.additive && hasTransformKeyframes(anim))
 			value = resolveTransformAnimation(time, anim, value)
-	for (const anim of transforms)
+	for (const {anim, time} of transforms)
 		if (anim.additive && hasTransformKeyframes(anim))
 			value = combineTransforms(value ?? [[0, 0], [1, 1], 0], resolveTransformAnimation(time, anim))
 
@@ -445,18 +446,18 @@ export function computeOpacity(
 	if (!("animationIds" in item) || item.animationIds === undefined)
 		return 1
 
-	const opacities: ScalarAnimation[] = []
+	const opacities: {anim: ScalarAnimation, time: number}[] = []
 	for (const id of item.animationIds) {
 		const animation = ctx.items.get(id)
 		if (animation?.kind === Kind.Animation && animation.enabled !== false && animation.anims.opacity?.track.length)
-			opacities.push(animation.anims.opacity)
+			opacities.push({anim: animation.anims.opacity, time: animationTime(animation, "duration" in item ? item.duration : Infinity, time)})
 	}
 
 	let opacity = 1
-	for (const anim of opacities)
+	for (const {anim, time} of opacities)
 		if (!anim.additive)
 			opacity = resolveScalarAnimation(time, anim)
-	for (const anim of opacities)
+	for (const {anim, time} of opacities)
 		if (anim.additive)
 			opacity *= resolveScalarAnimation(time, anim)
 	return opacity

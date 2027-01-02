@@ -1,7 +1,7 @@
 import {AudioSample} from "mediabunny"
 
 import {Item, Kind} from "../../../../../parts/item.js"
-import {prepareScalarAnimation} from "../../../../../utils/anim.js"
+import {prepareAnimationTime, prepareScalarAnimation} from "../../../../../utils/anim.js"
 
 /** Resolve gain animations once per stream. All tracks hold outside their keyframe range and multiply together. */
 export function prepGainAnims(item: Item.Audio | Item.Clip, items: Map<string, Item.Any>) {
@@ -9,7 +9,9 @@ export function prepGainAnims(item: Item.Audio | Item.Clip, items: Map<string, I
 		const animation = items.get(id)
 		if (animation?.kind !== Kind.Animation || animation.enabled === false || !animation.anims.gain?.track.length)
 			return []
-		return [prepareScalarAnimation(animation.anims.gain)]
+		const resolve = prepareScalarAnimation(animation.anims.gain)
+		const timeFor = prepareAnimationTime(animation, item.duration)
+		return [(time: number) => resolve(timeFor(time))]
 	})
 	if (!resolvers.length) return
 

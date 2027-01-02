@@ -10,7 +10,6 @@ import {Item, Kind} from "../parts/item.js"
 import {Datafile} from "../utils/datafile.js"
 import {Driver} from "../../driver/driver.js"
 import {AudioMix} from "./export/parts/audio-mix.js"
-import {resolveTransformAnimation} from "../utils/anim.js"
 import {produceAudio} from "./export/parts/produce-audio.js"
 import {resampleToPlanar} from "./export/parts/resamplers.js"
 import {loadVideo} from "../../demo/routines/load-video.js"
@@ -20,6 +19,7 @@ import {applyGainToPlanar} from "./export/parts/audio-gain.js"
 import {convertAudioChannels} from "./export/parts/audio-channels.js"
 import {createVisualSampler} from "./parts/samplers/visual/sampler.js"
 import {findEarliestStream} from "./parts/samplers/audio/parts/find.js"
+import {animationTime, resolveTransformAnimation} from "../utils/anim.js"
 import {applyAnimatedGain, prepGainAnims} from "./parts/samplers/audio/parts/gain.js"
 
 const workerUrl = new URL("../../demo/driver.worker.bundle.min.js", import.meta.url)
@@ -46,6 +46,19 @@ const near = (actual: number, expected: number, eps = 1e-6) =>
 	Math.abs(actual - expected) < eps
 
 export default Science.suite({
+
+	"anchored animations fit the keyframe span to their duration": test(async () => {
+		const fade: Item.Animation = {id: "fade", kind: Kind.Animation,
+			anchor: {edge: "exit", duration: 1000}, anims: {gain: {terp: "linear", track: [[0, 0], [500, 1]]}}}
+		const item = {duration: 3000, animationIds: [fade.id]} as Item.Audio
+		const gain = prepGainAnims(item, new Map([[fade.id, fade]]))!
+		expect(animationTime(fade, 3000, 2500)).is(250)
+		expect(gain(2500)).is(0.5)
+		expect(gain(3000)).is(1)
+		expect(animationTime(fade, 500, 250)).is(250)
+		fade.anims.gain!.track[1][0] = 800
+		expect(animationTime(fade, 500, 250)).is(400)
+	}),
 
 	"overlapping gain animations multiply": test(async () => {
 		const fade = {id: "fade", kind: Kind.Animation as const, anims: {gain: {
